@@ -1,5 +1,5 @@
 const Feedback        = require("../models/Feedback");
-const SentimentResult = require("../models/SentimentResult");
+const SentimentResult = require("../models/Sentimentresult");
 
 const HF_MODEL = "cardiffnlp/twitter-roberta-base-sentiment-latest";
 

@@ -1,5 +1,5 @@
 import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
-import Homepage from "./components/HomePage";
+import Homepage from "./components/Homepage.jsx";
 import Signup from "./components/Signup";
 import Login from "./components/Login";
 import FeatureGraphs from "./components/Featuregraphs";

@@ -3,7 +3,7 @@ const {
   getNegativeFeedback,
   getAllSentiment,
   resolveSprintItems,
-} = require("../controllers/sentiment.controller");
+} = require("../controllers/Sentiment.controller");
 
 router.get("/", getAllSentiment);
 router.get("/negative", getNegativeFeedback);

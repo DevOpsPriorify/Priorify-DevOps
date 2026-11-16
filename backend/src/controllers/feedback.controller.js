@@ -1,5 +1,5 @@
 const Feedback        = require("../models/Feedback");
-const SentimentResult = require("../models/SentimentResult");
+const SentimentResult = require("../models/Sentimentresult");
 const KeywordStats    = require("../models/KeywordStats");
 
 // GET /api/feedback/stats
