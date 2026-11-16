@@ -542,7 +542,7 @@ const SKILLS = [
   { label: "Dev", width: "38%" },
 ];
 
-const API_BASE = "http://localhost:5000";
+const API_BASE = "";
 
 export default function TaskySignup() {
   const navigate = useNavigate();

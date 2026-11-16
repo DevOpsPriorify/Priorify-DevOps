@@ -173,7 +173,7 @@
 //     const results = await Promise.all(
 //       selected.map(id => {
 //         const m = members.find(x => x._id === id);
-//         return fetch("http://localhost:5000/api/admin/send-report", {
+//         return fetch("/api/admin/send-report", {
 //           method: "POST",
 //           headers: { "Content-Type": "application/json" },
 //           body: JSON.stringify({
@@ -276,7 +276,7 @@
 //   useEffect(() => {
 //     const storedUser = JSON.parse(localStorage.getItem("loggedInUser"));
 //     if (!storedUser) return;
-//     fetch(`http://localhost:5000/api/admin/teams/${storedUser.id}`)
+//     fetch(`/api/admin/teams/${storedUser.id}`)
 //       .then(res => res.json())
 //       .then(data => {
 //         const members = [];
@@ -795,7 +795,7 @@ function SendReportModal({ members, onClose, senderName, generatePDF }) {
     const results = await Promise.all(
       selected.map(id => {
         const m = members.find(x => x._id === id);
-        return fetch("http://localhost:5000/api/admin/send-report", {
+        return fetch("/api/admin/send-report", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -903,7 +903,7 @@ export default function FeatureGraphs() {
 
   // Fetch SentimentResult stats
   useEffect(() => {
-    fetch("http://localhost:5000/api/feedbackgraphs/stats")
+    fetch("/api/feedbackgraphs/stats")
       .then(res => res.json())
       .then(data => {
         setGraphStats(data);
@@ -917,7 +917,7 @@ export default function FeatureGraphs() {
 
   // ✅ Fetch last 30 days trend — no filter, fixed to 30 days
   useEffect(() => {
-    fetch("http://localhost:5000/api/feedbackgraphs/history-stats")
+    fetch("/api/feedbackgraphs/history-stats")
       .then(res => res.json())
       .then(data => setTrendData(data.sentimentTrend))
       .catch(err => console.error("Error fetching trend data:", err));
@@ -927,7 +927,7 @@ export default function FeatureGraphs() {
   useEffect(() => {
     const storedUser = JSON.parse(localStorage.getItem("loggedInUser"));
     if (!storedUser) return;
-    fetch(`http://localhost:5000/api/admin/teams/${storedUser.id}`)
+    fetch(`/api/admin/teams/${storedUser.id}`)
       .then(res => res.json())
       .then(data => {
         const members = [];

@@ -139,7 +139,7 @@ export default function FeatureAnalytics() {
   useEffect(() => {
     const storedUser = JSON.parse(localStorage.getItem("loggedInUser"));
     if (!storedUser) return;
-    fetch(`http://localhost:5000/api/admin/teams/${storedUser.id}`)
+    fetch(`/api/admin/teams/${storedUser.id}`)
       .then(res => res.json())
       .then(data => {
         const members = [];
@@ -157,7 +157,7 @@ export default function FeatureAnalytics() {
   useEffect(() => {
     setFeaturesLoading(true);
     setFeaturesError(null);
-    fetch("http://localhost:5000/api/sentiment")
+    fetch("/api/sentiment")
       .then(res => {
         if (!res.ok) throw new Error("Failed to fetch features");
         return res.json();
@@ -189,7 +189,7 @@ export default function FeatureAnalytics() {
   const fetchBacklog = () => {
     setBacklogLoading(true);
     setBacklogError(null);
-    fetch("http://localhost:5000/api/sentiment/negative")
+    fetch("/api/sentiment/negative")
       .then(res => {
         if (!res.ok) throw new Error("Failed to fetch backlog");
         return res.json();
@@ -220,7 +220,7 @@ export default function FeatureAnalytics() {
   const fetchSprint = () => {
     setSprintLoading(true);
     setSprintError(null);
-    fetch("http://localhost:5000/api/sentiment/negative")
+    fetch("/api/sentiment/negative")
       .then(res => {
         if (!res.ok) throw new Error("Failed to fetch sprint backlog");
         return res.json();
@@ -255,7 +255,7 @@ export default function FeatureAnalytics() {
     setResolveSuccess(false);
     try {
       const ids = sprintItems.map(item => item._id);
-      const res = await fetch("http://localhost:5000/api/sentiment/resolve-sprint", {
+      const res = await fetch("/api/sentiment/resolve-sprint", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ids }),
@@ -325,7 +325,7 @@ export default function FeatureAnalytics() {
     if (!editItem) return;
     setEditSaving(true);
     try {
-      await fetch(`http://localhost:5000/api/sentiment/${editItem._id}`, {
+      await fetch(`/api/sentiment/${editItem._id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ priority: editPriority }),
