@@ -205,7 +205,7 @@ function DeleteConfirmModal({ team, onClose, onDeleted }) {
     setLoading(true);
     try {
       const storedUser = JSON.parse(localStorage.getItem("loggedInUser"));
-      const res = await fetch(`http://localhost:5000/api/admin/delete-team/${team.id}`, {
+      const res = await fetch(`/api/admin/delete-team/${team.id}`, {
         method: "DELETE",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ adminId: storedUser.id }),
@@ -305,7 +305,7 @@ function CreateTeamModal({ onClose, onCreated }) {
   const [members, setMembers] = useState([]);
 
   useEffect(() => {
-    fetch("http://localhost:5000/api/admin/engineers")
+    fetch("/api/admin/engineers")
       .then(res => res.json())
       .then(data => setMembers(data));
   }, []);
@@ -323,7 +323,7 @@ function CreateTeamModal({ onClose, onCreated }) {
   const handleCreate = async () => {
     if (!teamName.trim()) return;
     const storedUser = JSON.parse(localStorage.getItem("loggedInUser"));
-    const res = await fetch("http://localhost:5000/api/admin/create-team", {
+    const res = await fetch("/api/admin/create-team", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -467,7 +467,7 @@ function ManageTeamModal({ team, onClose, onUpdated }) {
   );
 
   useEffect(() => {
-    fetch("http://localhost:5000/api/admin/engineers")
+    fetch("/api/admin/engineers")
       .then(res => res.json())
       .then(data => setAllMembers(data));
   }, []);
@@ -483,7 +483,7 @@ function ManageTeamModal({ team, onClose, onUpdated }) {
   const availableEngineers = filtered.filter(eng => !selected.includes(eng._id));
 
   const handleSave = async () => {
-    const res = await fetch(`http://localhost:5000/api/admin/update-team/${team.id}`, {
+    const res = await fetch(`/api/admin/update-team/${team.id}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ adminId: storedUser.id, teamName, members: selected })
@@ -771,7 +771,7 @@ export default function TeamsPage() {
   useEffect(() => {
     const storedUser = JSON.parse(localStorage.getItem("loggedInUser"));
     if (!storedUser) return;
-    fetch(`http://localhost:5000/api/admin/teams/${storedUser.id}`)
+    fetch(`/api/admin/teams/${storedUser.id}`)
       .then(res => res.json())
       .then(data => {
         const formatted = data.map(team => ({

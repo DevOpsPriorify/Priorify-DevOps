@@ -22,7 +22,7 @@ import { useNavigate } from "react-router-dom";
 const ALL_COLORS = ["#3B82F6", "#2e9e6b", "#3B82F6", "#111827", "#3B82F6", "#2e9e6b", "#111827", "#3B82F6"];
 
 function TeamDashboard() {
-  const API_BASE = "http://localhost:5000";
+  const API_BASE = "";
   const handleLogout = () => {
     localStorage.removeItem("loggedInUser");
     navigate("/login", { replace: true });
