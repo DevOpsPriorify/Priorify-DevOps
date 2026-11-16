@@ -1,7 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const mongoose = require("mongoose");
-const SentimentResult = require("../models/SentimentResult");
+const SentimentResult = require("../models/Sentimentresult");
 
 const HistoryFeedback = mongoose.model(
   "History_feedback",

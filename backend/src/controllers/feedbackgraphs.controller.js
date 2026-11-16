@@ -1,6 +1,6 @@
 const express = require("express");
 const router = express.Router();
-const SentimentResult = require("../models/SentimentResult");
+const SentimentResult = require("../models/Sentimentresult");
 
 // GET /api/feedbackgraphs/stats
 // Returns all aggregated data needed for the FeatureGraphs frontend
