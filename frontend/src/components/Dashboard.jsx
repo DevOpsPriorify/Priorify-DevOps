@@ -1,9 +1,9 @@
-import React, { useState, useEffect, useRef } from "react";
-import logo from "../assets/logo.png";
-import chat from "../assets/chat_bubble.png";
-import totalFeedback from "../assets/totalFeedback.png";
-import unresolved from "../assets/unresolved.png";
-import emoji from "../assets/emoji.png";
+import React, { useState, useEffect, useRef } from 'react'
+import logo from '../assets/logo.png'
+import chat from '../assets/chat_bubble.png'
+import totalFeedback from '../assets/totalFeedback.png'
+import unresolved from '../assets/unresolved.png'
+import emoji from '../assets/emoji.png'
 import {
   BarChart,
   Bar,
@@ -14,157 +14,168 @@ import {
   CartesianGrid,
   Cell,
   LabelList,
-} from "recharts";
-import hamburger from "../assets/hamburger.png";
-import { useNavigate } from "react-router-dom";
+} from 'recharts'
+import hamburger from '../assets/hamburger.png'
+import { useNavigate } from 'react-router-dom'
 
 // Colours cycled for the "all" keywords chart
-const ALL_COLORS = ["#3B82F6", "#2e9e6b", "#3B82F6", "#111827", "#3B82F6", "#2e9e6b", "#111827", "#3B82F6"];
+const ALL_COLORS = [
+  '#3B82F6',
+  '#2e9e6b',
+  '#3B82F6',
+  '#111827',
+  '#3B82F6',
+  '#2e9e6b',
+  '#111827',
+  '#3B82F6',
+]
 
 function Dashboard() {
-  const API_BASE = "";
+  const API_BASE = ''
   const handleLogout = () => {
-    localStorage.removeItem("loggedInUser");
-    navigate("/login", { replace: true });
-  };
+    localStorage.removeItem('loggedInUser')
+    navigate('/login', { replace: true })
+  }
   const [stats, setStats] = useState({
     totalFeedback: 0,
     positiveSentiment: 0,
     unresolvedItems: 0,
-  });
+  })
 
   // Live keyword data from KeywordStats collection
-  const [graphData, setGraphData]    = useState([]);   // category: "all"
-  const [negativeData, setNegativeData] = useState([]); // category: "negative"
-  const [showModal, setShowModal] = useState(false);
+  const [graphData, setGraphData] = useState([]) // category: "all"
+  const [negativeData, setNegativeData] = useState([]) // category: "negative"
+  const [showModal, setShowModal] = useState(false)
   // Dropdown selections
-  const [topLimit, setTopLimit]       = useState(7);
-  const [negLimit, setNegLimit]       = useState(8);
+  const [topLimit, setTopLimit] = useState(7)
+  const [negLimit, setNegLimit] = useState(8)
 
-  const [activeState, setActiveState] = useState("dashboard");
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const [isSyncing, setIsSyncing]     = useState(false);
-  const [isLoadingKeywords, setIsLoadingKeywords] = useState(false);
+  const [activeState, setActiveState] = useState('dashboard')
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false)
+  const [isSyncing, setIsSyncing] = useState(false)
+  const [isLoadingKeywords, setIsLoadingKeywords] = useState(false)
 
-  const sidebarRef   = useRef(null);
-  const hamburgerRef = useRef(null);
-  const [isMobileScreen, setIsMobileScreen] = useState(window.innerWidth < 786);
+  const sidebarRef = useRef(null)
+  const hamburgerRef = useRef(null)
+  const [isMobileScreen, setIsMobileScreen] = useState(window.innerWidth < 786)
 
   // ─── Fetch stats (totalFeedback, positiveSentiment, unresolvedItems) ─────────
   const fetchStats = async () => {
     try {
-      setIsSyncing(true);
-      const res  = await fetch(`${API_BASE}/api/feedback/stats`);
-      const data = await res.json();
+      setIsSyncing(true)
+      const res = await fetch(`${API_BASE}/api/feedback/stats`)
+      const data = await res.json()
       if (!res.ok) {
-        console.error(data.message || "Failed to fetch feedback stats");
-        return;
+        console.error(data.message || 'Failed to fetch feedback stats')
+        return
       }
-      setStats(data);
+      setStats(data)
     } catch (err) {
-      console.error("Error fetching feedback stats:", err);
+      console.error('Error fetching feedback stats:', err)
     } finally {
-      setIsSyncing(false);
+      setIsSyncing(false)
     }
-  };
+  }
 
   // ─── Fetch keyword data from KeywordStats collection ─────────────────────────
   const fetchKeywords = async () => {
     try {
-      setIsLoadingKeywords(true);
+      setIsLoadingKeywords(true)
 
       const [allRes, negRes] = await Promise.all([
         fetch(`${API_BASE}/api/feedback/keywords?category=all&limit=${topLimit}`),
         fetch(`${API_BASE}/api/feedback/keywords?category=negative&limit=${negLimit}`),
-      ]);
+      ])
 
-      const allData = await allRes.json();
-      const negData = await negRes.json();
+      const allData = await allRes.json()
+      const negData = await negRes.json()
 
       if (allRes.ok && allData.keywords?.length) {
         setGraphData(
           allData.keywords.map((kw, i) => ({
-            name:  kw.keyword,
+            name: kw.keyword,
             value: kw.count,
             color: ALL_COLORS[i % ALL_COLORS.length],
           }))
-        );
+        )
       }
 
       if (negRes.ok && negData.keywords?.length) {
         setNegativeData(
           negData.keywords.map((kw) => ({
-            name:  kw.keyword,
+            name: kw.keyword,
             value: kw.count,
           }))
-        );
+        )
       }
     } catch (err) {
-      console.error("Error fetching keywords:", err);
+      console.error('Error fetching keywords:', err)
     } finally {
-      setIsLoadingKeywords(false);
+      setIsLoadingKeywords(false)
     }
-  };
+  }
 
   // ─── On mount: load stats + keywords ─────────────────────────────────────────
   useEffect(() => {
-    fetchStats();
-    fetchKeywords();
+    fetchStats()
+    fetchKeywords()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [])
 
   // Re-fetch keyword charts when limit dropdowns change
   useEffect(() => {
-    fetchKeywords();
+    fetchKeywords()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [topLimit, negLimit]);
+  }, [topLimit, negLimit])
 
   // ─── Responsive sidebar helpers ───────────────────────────────────────────────
   useEffect(() => {
     const handleResize = () => {
-      const mobile = window.innerWidth < 786;
-      setIsMobileScreen(mobile);
-      if (!mobile) setIsSidebarOpen(false);
-    };
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
+      const mobile = window.innerWidth < 786
+      setIsMobileScreen(mobile)
+      if (!mobile) setIsSidebarOpen(false)
+    }
+    window.addEventListener('resize', handleResize)
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
 
   useEffect(() => {
     const handleClickOutside = (event) => {
-      if (!isMobileScreen || !isSidebarOpen) return;
-      const clickedInsideSidebar = sidebarRef.current?.contains(event.target);
-      const clickedHamburger     = hamburgerRef.current?.contains(event.target);
-      if (!clickedInsideSidebar && !clickedHamburger) setIsSidebarOpen(false);
-    };
-    document.addEventListener("mousedown",  handleClickOutside);
-    document.addEventListener("touchstart", handleClickOutside);
+      if (!isMobileScreen || !isSidebarOpen) return
+      const clickedInsideSidebar = sidebarRef.current?.contains(event.target)
+      const clickedHamburger = hamburgerRef.current?.contains(event.target)
+      if (!clickedInsideSidebar && !clickedHamburger) setIsSidebarOpen(false)
+    }
+    document.addEventListener('mousedown', handleClickOutside)
+    document.addEventListener('touchstart', handleClickOutside)
     return () => {
-      document.removeEventListener("mousedown",  handleClickOutside);
-      document.removeEventListener("touchstart", handleClickOutside);
-    };
-  }, [isMobileScreen, isSidebarOpen]);
+      document.removeEventListener('mousedown', handleClickOutside)
+      document.removeEventListener('touchstart', handleClickOutside)
+    }
+  }, [isMobileScreen, isSidebarOpen])
 
   // ─── Helpers ──────────────────────────────────────────────────────────────────
   const getInitials = (name) => {
-    const words = name.trim().split(" ");
-    return ((words[0]?.[0] || "") + (words[1]?.[0] || "")).toUpperCase();
-  };
+    const words = name.trim().split(' ')
+    return ((words[0]?.[0] || '') + (words[1]?.[0] || '')).toUpperCase()
+  }
 
-  const storedUser = JSON.parse(localStorage.getItem("loggedInUser"));
-  const name = storedUser ? `${storedUser.firstName} ${storedUser.lastName}` : "JOE MAX";
+  const storedUser = JSON.parse(localStorage.getItem('loggedInUser'))
+  const name = storedUser ? `${storedUser.firstName} ${storedUser.lastName}` : 'JOE MAX'
 
-  const formattedDate = new Date().toLocaleDateString("en-GB", {
-    day: "numeric", month: "long", year: "numeric",
-  });
+  const formattedDate = new Date().toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  })
 
-  const navigate = useNavigate();
+  const navigate = useNavigate()
 
   // Sync both stats and keywords together
   const handleSync = async () => {
-    await fetchStats();
-    await fetchKeywords();
-  };
+    await fetchStats()
+    await fetchKeywords()
+  }
 
   return (
     <>
@@ -444,15 +455,18 @@ function Dashboard() {
               <hr className="hr-line" />
               <div className="middle-div">
                 {[
-                  { key: "dashboard", label: "Dashboard", path: "/dashboard" },
-                  { key: "priorify",  label: "Priority",  path: "/priority"  },
-                  { key: "graph",     label: "Graph",     path: "/graph"      },
-                  { key: "Team",      label: "Team",      path: "/createteam" },
+                  { key: 'dashboard', label: 'Dashboard', path: '/dashboard' },
+                  { key: 'priorify', label: 'Priority', path: '/priority' },
+                  { key: 'graph', label: 'Graph', path: '/graph' },
+                  { key: 'Team', label: 'Team', path: '/createteam' },
                 ].map(({ key, label, path }) => (
                   <button
                     key={key}
-                    className={`sidebar-btn ${activeState === key ? "active-button" : "middle-div-button"}`}
-                    onClick={() => { setActiveState(key); navigate(path); }}
+                    className={`sidebar-btn ${activeState === key ? 'active-button' : 'middle-div-button'}`}
+                    onClick={() => {
+                      setActiveState(key)
+                      navigate(path)
+                    }}
                   >
                     {label}
                   </button>
@@ -460,18 +474,18 @@ function Dashboard() {
               </div>
             </div>
 
-<div className="left-sidebar-inner-2">
-  <div className="sidebar-spacer" />
+            <div className="left-sidebar-inner-2">
+              <div className="sidebar-spacer" />
 
-  <div className="logout-wrapper">
-    <button className="sidebar-btn logout-btn" onClick={handleLogout}>
-      Logout
-    </button>
-  </div>
+              <div className="logout-wrapper">
+                <button className="sidebar-btn logout-btn" onClick={handleLogout}>
+                  Logout
+                </button>
+              </div>
 
-  <hr className="hr-line" />
+              <hr className="hr-line" />
 
-  <div className="lower-div">
+              <div className="lower-div">
                 <div className="lower-inner-div-1">{getInitials(name)}</div>
                 <div className="lower-inner-div-2">
                   <h4 className="lower-inner-div-2-heading">{name}</h4>
@@ -482,7 +496,7 @@ function Dashboard() {
           </div>
         )}
 
-        <div className={`center-main-div ${isSidebarOpen ? "sidebar-open" : ""}`}>
+        <div className={`center-main-div ${isSidebarOpen ? 'sidebar-open' : ''}`}>
           {/* ── Nav Bar ── */}
           <div className="nav-bar">
             <div className="nav-left">
@@ -498,7 +512,7 @@ function Dashboard() {
             <div className="nav-bar-items">
               <div className="calendar-format">📅 {formattedDate}</div>
               <button className="sync-button" onClick={handleSync} disabled={isSyncing}>
-                {isSyncing ? "⏳ Syncing" : "🔄 Sync"}
+                {isSyncing ? '⏳ Syncing' : '🔄 Sync'}
               </button>
             </div>
           </div>
@@ -506,18 +520,17 @@ function Dashboard() {
           {/* ── Main Content ── */}
           <div className="main-central-div">
             <div className="dashboard-left-content">
-
               {/* Hero banner */}
               <div className="center-main-outer-div">
                 <div className="center-middle-div-1">
                   <h3 className="center-middle-div-heading">Your Feedback Analytics Area</h3>
                   <p className="center-middle-div-text">
-                    Monitor feedback trends, track sentiment, and manage priorities to improve
-                    your product and customer experience.
+                    Monitor feedback trends, track sentiment, and manage priorities to improve your
+                    product and customer experience.
                   </p>
                   <button className="center-middle-div-button" onClick={() => setShowModal(true)}>
-  Learn More
-</button>
+                    Learn More
+                  </button>
                 </div>
                 <img className="center-middle-div-2-img" src={chat} alt="chat" />
               </div>
@@ -551,7 +564,6 @@ function Dashboard() {
 
               {/* Charts */}
               <div className="graphs">
-
                 {/* Top Keywords – category: "all" */}
                 <div className="graph-box">
                   <div className="graph-header">
@@ -570,7 +582,9 @@ function Dashboard() {
                   {isLoadingKeywords ? (
                     <div className="graph-placeholder">Loading…</div>
                   ) : graphData.length === 0 ? (
-                    <div className="graph-placeholder">No keyword data yet — run sentiment analysis first.</div>
+                    <div className="graph-placeholder">
+                      No keyword data yet — run sentiment analysis first.
+                    </div>
                   ) : (
                     <ResponsiveContainer width="100%" height="85%">
                       <BarChart data={graphData}>
@@ -624,7 +638,6 @@ function Dashboard() {
                     </ResponsiveContainer>
                   )}
                 </div>
-
               </div>
             </div>
 
@@ -639,94 +652,126 @@ function Dashboard() {
       </div>
 
       {showModal && (
-  <div className="modal-overlay" onClick={() => setShowModal(false)}>
-    <div className="modal-box" onClick={(e) => e.stopPropagation()}>
-     <div className="modal-header">
-  <div className="modal-header-text">
-    <p>Documentation</p>
-    <h2>Feedback Analytics – Detailed Overview</h2>
-  </div>
-  <button className="modal-close-btn" onClick={() => setShowModal(false)}>✕</button>
-</div>
-
-      <div className="modal-body">
-        <p style={{ margin: 0, fontSize: 13, color: "#6b7280", lineHeight: 1.6 }}>
-          Welcome to the Feedback Analytics module. This section provides comprehensive insights into user feedback, enabling teams to make informed decisions and improve overall product quality and customer satisfaction.
-        </p>
-
-        <div className="modal-section">
-          <h3>1. Purpose</h3>
-          <p>The Feedback Analytics system is designed to help teams collect, analyze, and act on user feedback. It transforms raw input into meaningful insights that support continuous improvement.</p>
-        </div>
-
-        <div className="modal-section">
-          <h3>2. Data Collection</h3>
-          <p>We gather feedback from multiple sources:</p>
-          <ul>
-            <li>User surveys and forms</li>
-            <li>Customer support interactions</li>
-            <li>In-app feedback submissions</li>
-            <li>Ratings and reviews</li>
-          </ul>
-        </div>
-
-        <div className="modal-section">
-          <h3>3. Features and Capabilities</h3>
-          <div className="modal-caps-grid">
-            {[
-              ["Trend Analysis", "Track feedback patterns over time to identify recurring issues."],
-              ["Sentiment Analysis", "Auto-categorize feedback as positive, negative, or neutral."],
-              ["Categorization & Tagging", "Organize feedback into features, bugs, usability, performance."],
-              ["Prioritization", "Identify high-impact issues based on urgency and frequency."],
-              ["Filtering & Segmentation", "Analyze by user groups, product features, or time periods."],
-            ].map(([title, desc]) => (
-              <div className="modal-cap-card" key={title}>
-                <p>{title}</p>
-                <p>{desc}</p>
+        <div className="modal-overlay" onClick={() => setShowModal(false)}>
+          <div className="modal-box" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header">
+              <div className="modal-header-text">
+                <p>Documentation</p>
+                <h2>Feedback Analytics – Detailed Overview</h2>
               </div>
-            ))}
+              <button className="modal-close-btn" onClick={() => setShowModal(false)}>
+                ✕
+              </button>
+            </div>
+
+            <div className="modal-body">
+              <p style={{ margin: 0, fontSize: 13, color: '#6b7280', lineHeight: 1.6 }}>
+                Welcome to the Feedback Analytics module. This section provides comprehensive
+                insights into user feedback, enabling teams to make informed decisions and improve
+                overall product quality and customer satisfaction.
+              </p>
+
+              <div className="modal-section">
+                <h3>1. Purpose</h3>
+                <p>
+                  The Feedback Analytics system is designed to help teams collect, analyze, and act
+                  on user feedback. It transforms raw input into meaningful insights that support
+                  continuous improvement.
+                </p>
+              </div>
+
+              <div className="modal-section">
+                <h3>2. Data Collection</h3>
+                <p>We gather feedback from multiple sources:</p>
+                <ul>
+                  <li>User surveys and forms</li>
+                  <li>Customer support interactions</li>
+                  <li>In-app feedback submissions</li>
+                  <li>Ratings and reviews</li>
+                </ul>
+              </div>
+
+              <div className="modal-section">
+                <h3>3. Features and Capabilities</h3>
+                <div className="modal-caps-grid">
+                  {[
+                    [
+                      'Trend Analysis',
+                      'Track feedback patterns over time to identify recurring issues.',
+                    ],
+                    [
+                      'Sentiment Analysis',
+                      'Auto-categorize feedback as positive, negative, or neutral.',
+                    ],
+                    [
+                      'Categorization & Tagging',
+                      'Organize feedback into features, bugs, usability, performance.',
+                    ],
+                    [
+                      'Prioritization',
+                      'Identify high-impact issues based on urgency and frequency.',
+                    ],
+                    [
+                      'Filtering & Segmentation',
+                      'Analyze by user groups, product features, or time periods.',
+                    ],
+                  ].map(([title, desc]) => (
+                    <div className="modal-cap-card" key={title}>
+                      <p>{title}</p>
+                      <p>{desc}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="modal-section">
+                <h3>4. Usage Guidelines</h3>
+                <ul>
+                  <li>Review feedback regularly for timely action</li>
+                  <li>Use insights to guide product decisions and improvements</li>
+                  <li>Manual review is recommended for critical issues</li>
+                </ul>
+              </div>
+
+              <div className="modal-section">
+                <h3>5. Limitations</h3>
+                <div className="modal-warning-box">
+                  <ul>
+                    <li>Sentiment analysis may not always be 100% accurate</li>
+                    <li>Feedback data depends on user participation</li>
+                    <li>Trends should be interpreted alongside other business metrics</li>
+                  </ul>
+                </div>
+              </div>
+
+              <div className="modal-section">
+                <h3>6. Data Privacy and Security</h3>
+                <p>
+                  All feedback is stored securely. Sensitive information is handled in compliance
+                  with data protection regulations. Access is restricted to authorized personnel
+                  only.
+                </p>
+              </div>
+
+              <div className="modal-section">
+                <h3>7. Contact and Support</h3>
+                <p>
+                  For questions, issues, or suggestions regarding Feedback Analytics, please contact
+                  your system administrator or support team.
+                </p>
+              </div>
+            </div>
+
+            <div className="modal-footer">
+              <button className="modal-confirm-btn" onClick={() => setShowModal(false)}>
+                Got it
+              </button>
+            </div>
           </div>
         </div>
-
-        <div className="modal-section">
-          <h3>4. Usage Guidelines</h3>
-          <ul>
-            <li>Review feedback regularly for timely action</li>
-            <li>Use insights to guide product decisions and improvements</li>
-            <li>Manual review is recommended for critical issues</li>
-          </ul>
-        </div>
-
-        <div className="modal-section">
-          <h3>5. Limitations</h3>
-          <div className="modal-warning-box">
-            <ul>
-              <li>Sentiment analysis may not always be 100% accurate</li>
-              <li>Feedback data depends on user participation</li>
-              <li>Trends should be interpreted alongside other business metrics</li>
-            </ul>
-          </div>
-        </div>
-
-        <div className="modal-section">
-          <h3>6. Data Privacy and Security</h3>
-          <p>All feedback is stored securely. Sensitive information is handled in compliance with data protection regulations. Access is restricted to authorized personnel only.</p>
-        </div>
-
-        <div className="modal-section">
-          <h3>7. Contact and Support</h3>
-          <p>For questions, issues, or suggestions regarding Feedback Analytics, please contact your system administrator or support team.</p>
-        </div>
-      </div>
-
-      <div className="modal-footer">
-        <button className="modal-confirm-btn" onClick={() => setShowModal(false)}>Got it</button>
-      </div>
-    </div>
-  </div>
-)}
+      )}
     </>
-  );
+  )
 }
 
-export default Dashboard;
+export default Dashboard

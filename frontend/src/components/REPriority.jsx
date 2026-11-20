@@ -1,278 +1,269 @@
-import React, { useState, useRef, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
-import hamburger from "../assets/hamburger.png";
-import logo from "../assets/logo.png";
+import React, { useState, useRef, useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
+import hamburger from '../assets/hamburger.png'
+import logo from '../assets/logo.png'
 
 const priorityStyles = {
-  High: { bg: "#fff5f5", text: "#e53e3e", dot: "#e53e3e" },
-  Medium: { bg: "#fffaf0", text: "#dd6b20", dot: "#ed8936" },
-  Low: { bg: "#f0fff4", text: "#38a169", dot: "#48bb78" },
-};
+  High: { bg: '#fff5f5', text: '#e53e3e', dot: '#e53e3e' },
+  Medium: { bg: '#fffaf0', text: '#dd6b20', dot: '#ed8936' },
+  Low: { bg: '#f0fff4', text: '#38a169', dot: '#48bb78' },
+}
 
 const sentimentEmoji = {
-  Positive: "😊",
-  Negative: "😞",
-  Neutral: "😐",
-};
+  Positive: '😊',
+  Negative: '😞',
+  Neutral: '😐',
+}
 
 const LeftSideBar = {
-  display: "flex",
-  flexDirection: "column",
-  height: "100vh",
-  width: "15vw",
-  minWidth: "200px",
-  backgroundColor: "#1a1f2e",
-  position: "fixed",
-  left: "0",
+  display: 'flex',
+  flexDirection: 'column',
+  height: '100vh',
+  width: '15vw',
+  minWidth: '200px',
+  backgroundColor: '#1a1f2e',
+  position: 'fixed',
+  left: '0',
   top: 0,
   zIndex: 1000,
-  overflow: "visible",
-};
+  overflow: 'visible',
+}
 
 const UpperDivImg = {
-  paddingTop: "10px",
-  width: "100%",
-  maxWidth: "255px",
-  height: "auto",
-};
+  paddingTop: '10px',
+  width: '100%',
+  maxWidth: '255px',
+  height: 'auto',
+}
 
 const MiddleDiv = {
-  paddingTop: "20px",
-  display: "flex",
-  flexDirection: "column",
-};
+  paddingTop: '20px',
+  display: 'flex',
+  flexDirection: 'column',
+}
 
 const sidebarButtonBase = {
-  border: "none",
-  color: "white",
-  padding: "14px 16px",
-  cursor: "pointer",
-  width: "100%",
-};
+  border: 'none',
+  color: 'white',
+  padding: '14px 16px',
+  cursor: 'pointer',
+  width: '100%',
+}
 
 const activeButton = {
   ...sidebarButtonBase,
-  backgroundColor: "#4C7CF3",
-};
+  backgroundColor: '#4C7CF3',
+}
 
 const MiddleDivButton = {
   ...sidebarButtonBase,
-  backgroundColor: "#1a1f2e",
-};
+  backgroundColor: '#1a1f2e',
+}
 
 const LeftSideInnerDiv1 = {
-  display: "flex",
-  flexDirection: "column",
-  gap: "10px",
-};
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '10px',
+}
 
 const LeftSideInnerDiv2 = {
-  display: "flex",
-  flexDirection: "column",
-  gap: "10px",
-  marginTop: "auto",
-};
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '10px',
+  marginTop: 'auto',
+}
 
 const hrLine = {
-  border: "none",
-  height: "1px",
-  backgroundColor: "rgba(255,255,255,0.2)",
-  width: "100%",
-};
+  border: 'none',
+  height: '1px',
+  backgroundColor: 'rgba(255,255,255,0.2)',
+  width: '100%',
+}
 
 const hamburgerBtn = {
-  background: "transparent",
-  border: "none",
-  cursor: "pointer",
-  width: "40px",
-  height: "40px",
+  background: 'transparent',
+  border: 'none',
+  cursor: 'pointer',
+  width: '40px',
+  height: '40px',
   padding: 0,
   flexShrink: 0,
-};
+}
 
-const API_BASE = "";
+const API_BASE = ''
 
 export default function REPriority() {
-  const [sentimentFilter, setSentimentFilter] = useState("All");
-  const [priorityFilter, setPriorityFilter] = useState("All");
-  const [search, setSearch] = useState("");
-  const [activeState, setActiveState] = useState("REPriority");
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const [isTeamDropupOpen, setIsTeamDropupOpen] = useState(false);
+  const [sentimentFilter, setSentimentFilter] = useState('All')
+  const [priorityFilter, setPriorityFilter] = useState('All')
+  const [search, setSearch] = useState('')
+  const [activeState, setActiveState] = useState('REPriority')
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false)
+  const [isTeamDropupOpen, setIsTeamDropupOpen] = useState(false)
 
   // --- Team state ---
-  const [teamName, setTeamName] = useState("");
-  const [teamMembers, setTeamMembers] = useState([]);
+  const [teamName, setTeamName] = useState('')
+  const [teamMembers, setTeamMembers] = useState([])
 
   // --- All Features table state ---
-  const [allFeatures, setAllFeatures] = useState([]);
-  const [featuresLoading, setFeaturesLoading] = useState(true);
-  const [featuresError, setFeaturesError] = useState(null);
+  const [allFeatures, setAllFeatures] = useState([])
+  const [featuresLoading, setFeaturesLoading] = useState(true)
+  const [featuresError, setFeaturesError] = useState(null)
 
   // --- Sprint Backlog state ---
-  const [sprintItems, setSprintItems] = useState([]);
-  const [sprintLoading, setSprintLoading] = useState(true);
-  const [sprintError, setSprintError] = useState(null);
+  const [sprintItems, setSprintItems] = useState([])
+  const [sprintLoading, setSprintLoading] = useState(true)
+  const [sprintError, setSprintError] = useState(null)
 
   // --- Product Backlog state ---
-  const [backlogItems, setBacklogItems] = useState([]);
-  const [backlogLoading, setBacklogLoading] = useState(true);
-  const [backlogError, setBacklogError] = useState(null);
+  const [backlogItems, setBacklogItems] = useState([])
+  const [backlogLoading, setBacklogLoading] = useState(true)
+  const [backlogError, setBacklogError] = useState(null)
 
-  const navigate = useNavigate();
-  const teamDropupRef = useRef(null);
-
-  const storedUser = JSON.parse(localStorage.getItem("loggedInUser"));
+  const navigate = useNavigate()
+  const teamDropupRef = useRef(null)
 
   // --- Fetch team from API ---
-  const fetchTeam = async () => {
-    try {
-      const storedUser = JSON.parse(localStorage.getItem("loggedInUser"));
-      if (!storedUser) return;
-
-      const res = await fetch(`${API_BASE}/api/admin/engineer-team/${storedUser.id}`);
-      const team = await res.json();
-      if (!team) return;
-
-      setTeamName(team.teamName);
-      const members = team.members.map((m) => ({
-        id: m._id,
-        name: `${m.firstName} ${m.lastName}`,
-        role: m.role,
-        isLoggedIn: m._id === storedUser.id,
-      }));
-      setTeamMembers(members);
-    } catch (err) {
-      console.error("Error loading team:", err);
-    }
-  };
-
   useEffect(() => {
-    fetchTeam();
-  }, []);
+    const storedUser = JSON.parse(localStorage.getItem('loggedInUser'))
+    if (!storedUser) return
+
+    fetch(`${API_BASE}/api/admin/engineer-team/${storedUser.id}`)
+      .then((res) => res.json())
+      .then((team) => {
+        if (!team) return
+
+        setTeamName(team.teamName)
+
+        const members = team.members.map((m) => ({
+          id: m._id,
+          name: `${m.firstName} ${m.lastName}`,
+          role: m.role,
+          isLoggedIn: m._id === storedUser.id,
+        }))
+
+        setTeamMembers(members)
+      })
+      .catch((err) => {
+        console.error('Error loading team:', err)
+      })
+  }, [])
 
   const getInitials = (fullName) => {
-    if (!fullName || !fullName.trim()) return "??";
-    const words = fullName.trim().split(" ");
-    const first = words[0]?.[0] || "";
-    const last = words[1]?.[0] || "";
-    return (first + last).toUpperCase();
-  };
+    if (!fullName || !fullName.trim()) return '??'
+    const words = fullName.trim().split(' ')
+    const first = words[0]?.[0] || ''
+    const last = words[1]?.[0] || ''
+    return (first + last).toUpperCase()
+  }
 
   // --- Close team dropup on outside click ---
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (teamDropupRef.current && !teamDropupRef.current.contains(event.target)) {
-        setIsTeamDropupOpen(false);
+        setIsTeamDropupOpen(false)
       }
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    document.addEventListener("touchstart", handleClickOutside);
+    }
+    document.addEventListener('mousedown', handleClickOutside)
+    document.addEventListener('touchstart', handleClickOutside)
     return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-      document.removeEventListener("touchstart", handleClickOutside);
-    };
-  }, []);
+      document.removeEventListener('mousedown', handleClickOutside)
+      document.removeEventListener('touchstart', handleClickOutside)
+    }
+  }, [])
 
   // --- Fetch all features for table ---
   useEffect(() => {
-    setFeaturesLoading(true);
-    setFeaturesError(null);
     fetch(`${API_BASE}/api/sentiment`)
       .then((res) => {
-        if (!res.ok) throw new Error("Failed to fetch features");
-        return res.json();
+        if (!res.ok) throw new Error('Failed to fetch features')
+        return res.json()
       })
       .then((data) => {
-        const raw = Array.isArray(data) ? data : data.results || [];
+        const raw = Array.isArray(data) ? data : data.results || []
         const items = raw.map((item) => ({
           ...item,
           id: item._id,
-          name: item.feedbackText || item.name || "Untitled",
+          name: item.feedbackText || item.name || 'Untitled',
           mentions: item.mentions ?? 0,
-          priority: item.priority || "Low",
+          priority: item.priority || 'Low',
           score: item.score ?? 0,
           date: item.createdAt
-            ? new Date(item.createdAt).toLocaleDateString("en-GB", {
-                day: "2-digit",
-                month: "short",
-                year: "numeric",
+            ? new Date(item.createdAt).toLocaleDateString('en-GB', {
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric',
               })
-            : "—",
-        }));
-        setAllFeatures(items);
-        setFeaturesLoading(false);
+            : '—',
+        }))
+        setAllFeatures(items)
+        setFeaturesLoading(false)
       })
       .catch((err) => {
-        console.error("Features fetch error:", err);
-        setFeaturesError("Failed to load features.");
-        setFeaturesLoading(false);
-      });
-  }, []);
+        console.error('Features fetch error:', err)
+        setFeaturesError('Failed to load features.')
+        setFeaturesLoading(false)
+      })
+  }, [])
 
   // --- Fetch Sprint Backlog: top 3 High priority ---
   useEffect(() => {
-    setSprintLoading(true);
-    setSprintError(null);
     fetch(`${API_BASE}/api/sentiment/negative`)
       .then((res) => {
-        if (!res.ok) throw new Error("Failed to fetch sprint backlog");
-        return res.json();
+        if (!res.ok) throw new Error('Failed to fetch sprint backlog')
+        return res.json()
       })
       .then((data) => {
         const highPriority = (data.results || [])
-          .filter((item) => item.priority === "High")
+          .filter((item) => item.priority === 'High')
           .slice(0, 3)
           .map((item, index) => ({
             ...item,
             rank: index + 1,
-            name: item.feedbackText || "Untitled",
+            name: item.feedbackText || 'Untitled',
             mentions: item.mentions ?? 0,
-            priority: "High",
-          }));
-        setSprintItems(highPriority);
-        setSprintLoading(false);
+            priority: 'High',
+          }))
+        setSprintItems(highPriority)
+        setSprintLoading(false)
       })
       .catch((err) => {
-        console.error("Sprint Backlog fetch error:", err);
-        setSprintError("Failed to load sprint backlog.");
-        setSprintLoading(false);
-      });
-  }, []);
+        console.error('Sprint Backlog fetch error:', err)
+        setSprintError('Failed to load sprint backlog.')
+        setSprintLoading(false)
+      })
+  }, [])
 
   // --- Fetch Product Backlog: all negative feedback ---
   useEffect(() => {
-    setBacklogLoading(true);
-    setBacklogError(null);
     fetch(`${API_BASE}/api/sentiment/negative`)
       .then((res) => {
-        if (!res.ok) throw new Error("Failed to fetch backlog");
-        return res.json();
+        if (!res.ok) throw new Error('Failed to fetch backlog')
+        return res.json()
       })
       .then((data) => {
         const items = (data.results || []).map((item, index) => ({
           ...item,
           rank: index + 1,
-          name: item.feedbackText || "Untitled",
+          name: item.feedbackText || 'Untitled',
           mentions: item.mentions ?? 0,
-          priority: item.priority || "Low",
-        }));
-        setBacklogItems(items);
-        setBacklogLoading(false);
+          priority: item.priority || 'Low',
+        }))
+        setBacklogItems(items)
+        setBacklogLoading(false)
       })
       .catch((err) => {
-        console.error("Product Backlog fetch error:", err);
-        setBacklogError("Failed to load backlog.");
-        setBacklogLoading(false);
-      });
-  }, []);
+        console.error('Product Backlog fetch error:', err)
+        setBacklogError('Failed to load backlog.')
+        setBacklogLoading(false)
+      })
+  }, [])
 
   const filteredFeatures = allFeatures.filter((f) => {
-    const matchesPriority = priorityFilter === "All" || f.priority === priorityFilter;
-    const matchesSentiment = sentimentFilter === "All" || f.sentiment === sentimentFilter;
-    const matchesSearch = f.name.toLowerCase().includes(search.toLowerCase());
-    return matchesPriority && matchesSentiment && matchesSearch;
-  });
+    const matchesPriority = priorityFilter === 'All' || f.priority === priorityFilter
+    const matchesSentiment = sentimentFilter === 'All' || f.sentiment === sentimentFilter
+    const matchesSearch = f.name.toLowerCase().includes(search.toLowerCase())
+    return matchesPriority && matchesSentiment && matchesSearch
+  })
 
   return (
     <div>
@@ -379,9 +370,7 @@ export default function REPriority() {
         }
       `}</style>
 
-      {isSidebarOpen && (
-        <div className="fa-overlay" onClick={() => setIsSidebarOpen(false)} />
-      )}
+      {isSidebarOpen && <div className="fa-overlay" onClick={() => setIsSidebarOpen(false)} />}
 
       {isSidebarOpen && (
         <div style={LeftSideBar} className="fa-sidebar">
@@ -390,14 +379,20 @@ export default function REPriority() {
             <hr style={hrLine} />
             <div style={MiddleDiv}>
               <button
-                style={activeState === "dashboard" ? activeButton : MiddleDivButton}
-                onClick={() => { setActiveState("dashboard"); navigate("/teamdashboard"); }}
+                style={activeState === 'dashboard' ? activeButton : MiddleDivButton}
+                onClick={() => {
+                  setActiveState('dashboard')
+                  navigate('/teamdashboard')
+                }}
               >
                 Dashboard
               </button>
               <button
-                style={activeState === "REPriority" ? activeButton : MiddleDivButton}
-                onClick={() => { setActiveState("REPriority"); navigate("/REPriority"); }}
+                style={activeState === 'REPriority' ? activeButton : MiddleDivButton}
+                onClick={() => {
+                  setActiveState('REPriority')
+                  navigate('/REPriority')
+                }}
               >
                 Priority
               </button>
@@ -409,12 +404,15 @@ export default function REPriority() {
             <div className="lower-div">
               <div className="lower-inner-div-1">{getInitials(teamName)}</div>
               <div className="lower-inner-div-2 team-dropup-wrapper" ref={teamDropupRef}>
-                <button className="team-name-btn" onClick={() => setIsTeamDropupOpen((prev) => !prev)}>
+                <button
+                  className="team-name-btn"
+                  onClick={() => setIsTeamDropupOpen((prev) => !prev)}
+                >
                   <div className="team-title-wrap">
-                    <h4 className="lower-inner-div-2-heading">{teamName || "Loading..."}</h4>
+                    <h4 className="lower-inner-div-2-heading">{teamName || 'Loading...'}</h4>
                     <p className="team-member-count">{teamMembers.length} members</p>
                   </div>
-                  <span className={`team-arrow ${isTeamDropupOpen ? "open" : ""}`}>▾</span>
+                  <span className={`team-arrow ${isTeamDropupOpen ? 'open' : ''}`}>▾</span>
                 </button>
                 {isTeamDropupOpen && (
                   <div className="modern-team-menu">
@@ -446,129 +444,474 @@ export default function REPriority() {
       <div
         className="fa-main analytics-page"
         style={{
-          background: "#f7f9fc", minHeight: "100vh", padding: "15px",
-          fontFamily: "Inter, system-ui, sans-serif",
-          width: isSidebarOpen ? "calc(100vw - 15vw)" : "100vw",
-          marginLeft: isSidebarOpen ? "15vw" : "0",
-          boxSizing: "border-box",
-          transition: "margin-left 0.2s ease, width 0.2s ease",
+          background: '#f7f9fc',
+          minHeight: '100vh',
+          padding: '15px',
+          fontFamily: 'Inter, system-ui, sans-serif',
+          width: isSidebarOpen ? 'calc(100vw - 15vw)' : '100vw',
+          marginLeft: isSidebarOpen ? '15vw' : '0',
+          boxSizing: 'border-box',
+          transition: 'margin-left 0.2s ease, width 0.2s ease',
         }}
       >
         {/* --- HEADER --- */}
-        <div className="fa-header" style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "24px", flexWrap: "wrap", gap: "12px" }}>
-          <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: "15px" }}>
-            <img style={hamburgerBtn} src={hamburger} onClick={() => setIsSidebarOpen(!isSidebarOpen)} alt="toggle sidebar" />
-            <h1 style={{ fontSize: "24px", fontWeight: "700", color: "#1a202c", margin: 0 }}>Feature Analytics</h1>
+        <div
+          className="fa-header"
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'flex-start',
+            marginBottom: '24px',
+            flexWrap: 'wrap',
+            gap: '12px',
+          }}
+        >
+          <div
+            style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '15px' }}
+          >
+            <img
+              style={hamburgerBtn}
+              src={hamburger}
+              onClick={() => setIsSidebarOpen(!isSidebarOpen)}
+              alt="toggle sidebar"
+            />
+            <h1 style={{ fontSize: '24px', fontWeight: '700', color: '#1a202c', margin: 0 }}>
+              Feature Analytics
+            </h1>
           </div>
-          <div className="fa-header-right" style={{ display: "flex", gap: "12px", flexWrap: "wrap" }}>
-            <div style={{ position: "relative", display: "flex", alignItems: "center", flex: 1, minWidth: "140px" }}>
-              <svg style={{ position: "absolute", left: "10px" }} width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#a0aec0" strokeWidth="2.5">
-                <circle cx="11" cy="11" r="8" /><path d="M21 21l-4.35-4.35" />
+          <div
+            className="fa-header-right"
+            style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}
+          >
+            <div
+              style={{
+                position: 'relative',
+                display: 'flex',
+                alignItems: 'center',
+                flex: 1,
+                minWidth: '140px',
+              }}
+            >
+              <svg
+                style={{ position: 'absolute', left: '10px' }}
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#a0aec0"
+                strokeWidth="2.5"
+              >
+                <circle cx="11" cy="11" r="8" />
+                <path d="M21 21l-4.35-4.35" />
               </svg>
               <input
-                type="text" placeholder="Search features..." value={search}
-                onChange={(e) => setSearch(e.target.value)} className="fa-search-input"
-                style={{ padding: "8px 12px 8px 32px", borderRadius: "8px", border: "1px solid #e2e8f0", fontSize: "13px", width: "180px", outline: "none", color: "#4a5568", background: "#fff" }}
+                type="text"
+                placeholder="Search features..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="fa-search-input"
+                style={{
+                  padding: '8px 12px 8px 32px',
+                  borderRadius: '8px',
+                  border: '1px solid #e2e8f0',
+                  fontSize: '13px',
+                  width: '180px',
+                  outline: 'none',
+                  color: '#4a5568',
+                  background: '#fff',
+                }}
               />
             </div>
           </div>
         </div>
 
         {/* --- FILTERS --- */}
-        <div className="fa-filters" style={{ background: "#fff", borderRadius: "12px", padding: "12px 20px", display: "flex", alignItems: "center", gap: "20px", boxShadow: "0 1px 3px rgba(0,0,0,0.05)", marginBottom: "24px", overflowX: "auto" }}>
-          <span style={{ fontSize: "12px", fontWeight: "700", color: "#cbd5e0", letterSpacing: "0.05em", whiteSpace: "nowrap" }}>FILTERS</span>
+        <div
+          className="fa-filters"
+          style={{
+            background: '#fff',
+            borderRadius: '12px',
+            padding: '12px 20px',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '20px',
+            boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
+            marginBottom: '24px',
+            overflowX: 'auto',
+          }}
+        >
+          <span
+            style={{
+              fontSize: '12px',
+              fontWeight: '700',
+              color: '#cbd5e0',
+              letterSpacing: '0.05em',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            FILTERS
+          </span>
 
-          <div className="fa-filter-group" style={{ display: "flex", alignItems: "center", gap: "8px", borderRight: "1px solid #edf2f7", paddingRight: "20px", flexWrap: "wrap" }}>
-            <span style={{ fontSize: "13px", color: "#718096", whiteSpace: "nowrap" }}>Sentiment:</span>
-            <div className="fa-filter-buttons" style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
-              {["All", "Positive", "Negative", "Neutral"].map((s) => (
-                <button key={s} onClick={() => setSentimentFilter(s)} style={{
-                  padding: "4px 12px", borderRadius: "20px",
-                  border: sentimentFilter === s ? "none" : "1px solid #e2e8f0",
-                  background: sentimentFilter === s ? (s === "Positive" ? "#c6f6d5" : s === "Negative" ? "#fed7d7" : s === "Neutral" ? "#e9d8fd" : "#4299e1") : "transparent",
-                  color: sentimentFilter === s ? (s === "Positive" ? "#276749" : s === "Negative" ? "#9b2c2c" : s === "Neutral" ? "#553c9a" : "#fff") : "#4a5568",
-                  fontSize: "12px", fontWeight: "500", cursor: "pointer", display: "flex", alignItems: "center", gap: "4px", whiteSpace: "nowrap"
-                }}>
-                  {s !== "All" && <span>{sentimentEmoji[s]}</span>} {s}
+          <div
+            className="fa-filter-group"
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px',
+              borderRight: '1px solid #edf2f7',
+              paddingRight: '20px',
+              flexWrap: 'wrap',
+            }}
+          >
+            <span style={{ fontSize: '13px', color: '#718096', whiteSpace: 'nowrap' }}>
+              Sentiment:
+            </span>
+            <div
+              className="fa-filter-buttons"
+              style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}
+            >
+              {['All', 'Positive', 'Negative', 'Neutral'].map((s) => (
+                <button
+                  key={s}
+                  onClick={() => setSentimentFilter(s)}
+                  style={{
+                    padding: '4px 12px',
+                    borderRadius: '20px',
+                    border: sentimentFilter === s ? 'none' : '1px solid #e2e8f0',
+                    background:
+                      sentimentFilter === s
+                        ? s === 'Positive'
+                          ? '#c6f6d5'
+                          : s === 'Negative'
+                            ? '#fed7d7'
+                            : s === 'Neutral'
+                              ? '#e9d8fd'
+                              : '#4299e1'
+                        : 'transparent',
+                    color:
+                      sentimentFilter === s
+                        ? s === 'Positive'
+                          ? '#276749'
+                          : s === 'Negative'
+                            ? '#9b2c2c'
+                            : s === 'Neutral'
+                              ? '#553c9a'
+                              : '#fff'
+                        : '#4a5568',
+                    fontSize: '12px',
+                    fontWeight: '500',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '4px',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {s !== 'All' && <span>{sentimentEmoji[s]}</span>} {s}
                 </button>
               ))}
             </div>
           </div>
 
-          <div className="fa-filter-group" style={{ display: "flex", alignItems: "center", gap: "8px", borderRight: "1px solid #edf2f7", paddingRight: "20px", flexWrap: "wrap" }}>
-            <span style={{ fontSize: "13px", color: "#718096", whiteSpace: "nowrap" }}>Priority:</span>
-            <div className="fa-filter-buttons" style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
-              {["All", "High", "Medium", "Low"].map((p) => (
-                <button key={p} onClick={() => setPriorityFilter(p)} style={{
-                  padding: "4px 12px", borderRadius: "20px",
-                  border: priorityFilter === p ? "none" : "1px solid #e2e8f0",
-                  background: priorityFilter === p ? (p === "Low" ? "#c6f6d5" : p === "High" ? "#fed7d7" : p === "Medium" ? "#feebc8" : "#4299e1") : "transparent",
-                  color: priorityFilter === p ? (p === "Low" ? "#276749" : p === "High" ? "#9b2c2c" : p === "Medium" ? "#9c4221" : "#fff") : "#4a5568",
-                  fontSize: "12px", fontWeight: "500", cursor: "pointer", display: "flex", alignItems: "center", gap: "6px", whiteSpace: "nowrap"
-                }}>
-                  {p !== "All" && <span style={{ width: "8px", height: "8px", borderRadius: "50%", background: priorityStyles[p].dot, flexShrink: 0 }} />} {p}
+          <div
+            className="fa-filter-group"
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px',
+              borderRight: '1px solid #edf2f7',
+              paddingRight: '20px',
+              flexWrap: 'wrap',
+            }}
+          >
+            <span style={{ fontSize: '13px', color: '#718096', whiteSpace: 'nowrap' }}>
+              Priority:
+            </span>
+            <div
+              className="fa-filter-buttons"
+              style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}
+            >
+              {['All', 'High', 'Medium', 'Low'].map((p) => (
+                <button
+                  key={p}
+                  onClick={() => setPriorityFilter(p)}
+                  style={{
+                    padding: '4px 12px',
+                    borderRadius: '20px',
+                    border: priorityFilter === p ? 'none' : '1px solid #e2e8f0',
+                    background:
+                      priorityFilter === p
+                        ? p === 'Low'
+                          ? '#c6f6d5'
+                          : p === 'High'
+                            ? '#fed7d7'
+                            : p === 'Medium'
+                              ? '#feebc8'
+                              : '#4299e1'
+                        : 'transparent',
+                    color:
+                      priorityFilter === p
+                        ? p === 'Low'
+                          ? '#276749'
+                          : p === 'High'
+                            ? '#9b2c2c'
+                            : p === 'Medium'
+                              ? '#9c4221'
+                              : '#fff'
+                        : '#4a5568',
+                    fontSize: '12px',
+                    fontWeight: '500',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {p !== 'All' && (
+                    <span
+                      style={{
+                        width: '8px',
+                        height: '8px',
+                        borderRadius: '50%',
+                        background: priorityStyles[p].dot,
+                        flexShrink: 0,
+                      }}
+                    />
+                  )}{' '}
+                  {p}
                 </button>
               ))}
             </div>
           </div>
-
-  
         </div>
 
         {/* --- FEATURE REQUESTS TABLE --- */}
-        <div style={{ background: "#fff", borderRadius: "12px", padding: "24px", boxShadow: "0 1px 3px rgba(0,0,0,0.05)", marginBottom: "24px", overflowX: "auto", maxHeight: "480px", overflowY: "auto" }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px", flexWrap: "wrap", gap: "8px" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-              <h2 style={{ fontSize: "16px", fontWeight: "700", color: "#2d3748", margin: 0 }}>Feature Requests</h2>
-              <span style={{ background: "#edf2f7", color: "#718096", fontSize: "11px", fontWeight: "600", padding: "2px 8px", borderRadius: "10px" }}>
-                {featuresLoading ? "..." : `${filteredFeatures.length} features`}
+        <div
+          style={{
+            background: '#fff',
+            borderRadius: '12px',
+            padding: '24px',
+            boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
+            marginBottom: '24px',
+            overflowX: 'auto',
+            maxHeight: '480px',
+            overflowY: 'auto',
+          }}
+        >
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              marginBottom: '20px',
+              flexWrap: 'wrap',
+              gap: '8px',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <h2 style={{ fontSize: '16px', fontWeight: '700', color: '#2d3748', margin: 0 }}>
+                Feature Requests
+              </h2>
+              <span
+                style={{
+                  background: '#edf2f7',
+                  color: '#718096',
+                  fontSize: '11px',
+                  fontWeight: '600',
+                  padding: '2px 8px',
+                  borderRadius: '10px',
+                }}
+              >
+                {featuresLoading ? '...' : `${filteredFeatures.length} features`}
               </span>
             </div>
-            <span style={{ fontSize: "12px", color: "#cbd5e0" }}>Click Edit to manually set priority</span>
+            <span style={{ fontSize: '12px', color: '#cbd5e0' }}>
+              Click Edit to manually set priority
+            </span>
           </div>
 
-          {featuresLoading && <div style={{ textAlign: "center", padding: "32px 0", color: "#a0aec0", fontSize: "13px" }}>Loading features...</div>}
-          {featuresError && <div style={{ textAlign: "center", padding: "32px 0", color: "#e53e3e", fontSize: "13px" }}>{featuresError}</div>}
+          {featuresLoading && (
+            <div
+              style={{ textAlign: 'center', padding: '32px 0', color: '#a0aec0', fontSize: '13px' }}
+            >
+              Loading features...
+            </div>
+          )}
+          {featuresError && (
+            <div
+              style={{ textAlign: 'center', padding: '32px 0', color: '#e53e3e', fontSize: '13px' }}
+            >
+              {featuresError}
+            </div>
+          )}
           {!featuresLoading && !featuresError && (
-            <table style={{ width: "100%", borderCollapse: "collapse", minWidth: "480px" }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: '480px' }}>
               <thead>
-                <tr style={{ textAlign: "left", borderBottom: "1px solid #edf2f7" }}>
-                  <th style={{ paddingBottom: "12px", fontSize: "11px", color: "#cbd5e0", fontWeight: "700", letterSpacing: "0.05em" }}>FEATURE NAME</th>
-                  <th style={{ paddingBottom: "12px", fontSize: "11px", color: "#cbd5e0", fontWeight: "700", letterSpacing: "0.05em" }}>MENTIONS</th>
-                  <th className="fa-col-score" style={{ paddingBottom: "12px", fontSize: "11px", color: "#cbd5e0", fontWeight: "700", letterSpacing: "0.05em" }}>SENTIMENT SCORE</th>
-                  <th style={{ paddingBottom: "12px", fontSize: "11px", color: "#cbd5e0", fontWeight: "700", letterSpacing: "0.05em" }}>PRIORITY</th>
-                  <th className="fa-col-date" style={{ paddingBottom: "12px", fontSize: "11px", color: "#cbd5e0", fontWeight: "700", letterSpacing: "0.05em" }}>DATE ADDED</th>
+                <tr style={{ textAlign: 'left', borderBottom: '1px solid #edf2f7' }}>
+                  <th
+                    style={{
+                      paddingBottom: '12px',
+                      fontSize: '11px',
+                      color: '#cbd5e0',
+                      fontWeight: '700',
+                      letterSpacing: '0.05em',
+                    }}
+                  >
+                    FEATURE NAME
+                  </th>
+                  <th
+                    style={{
+                      paddingBottom: '12px',
+                      fontSize: '11px',
+                      color: '#cbd5e0',
+                      fontWeight: '700',
+                      letterSpacing: '0.05em',
+                    }}
+                  >
+                    MENTIONS
+                  </th>
+                  <th
+                    className="fa-col-score"
+                    style={{
+                      paddingBottom: '12px',
+                      fontSize: '11px',
+                      color: '#cbd5e0',
+                      fontWeight: '700',
+                      letterSpacing: '0.05em',
+                    }}
+                  >
+                    SENTIMENT SCORE
+                  </th>
+                  <th
+                    style={{
+                      paddingBottom: '12px',
+                      fontSize: '11px',
+                      color: '#cbd5e0',
+                      fontWeight: '700',
+                      letterSpacing: '0.05em',
+                    }}
+                  >
+                    PRIORITY
+                  </th>
+                  <th
+                    className="fa-col-date"
+                    style={{
+                      paddingBottom: '12px',
+                      fontSize: '11px',
+                      color: '#cbd5e0',
+                      fontWeight: '700',
+                      letterSpacing: '0.05em',
+                    }}
+                  >
+                    DATE ADDED
+                  </th>
                 </tr>
               </thead>
               <tbody>
                 {filteredFeatures.length === 0 ? (
                   <tr>
-                    <td colSpan={5} style={{ textAlign: "center", padding: "32px 0", color: "#a0aec0", fontSize: "13px" }}>
+                    <td
+                      colSpan={5}
+                      style={{
+                        textAlign: 'center',
+                        padding: '32px 0',
+                        color: '#a0aec0',
+                        fontSize: '13px',
+                      }}
+                    >
                       No features match the selected filters.
                     </td>
                   </tr>
                 ) : (
                   filteredFeatures.map((f) => (
-                    <tr key={f._id || f.id} style={{ borderBottom: "1px solid #f7fafc" }}>
-                      <td className="fa-table-cell fa-table-name" style={{ padding: "16px 0", fontSize: "14px", color: "#4a5568", fontWeight: "500" }}>
-                        <span style={{ display: "inline-block", width: "8px", height: "8px", borderRadius: "50%", background: priorityStyles[f.priority]?.dot ?? "#ccc", marginRight: "10px", flexShrink: 0 }} />
+                    <tr key={f._id || f.id} style={{ borderBottom: '1px solid #f7fafc' }}>
+                      <td
+                        className="fa-table-cell fa-table-name"
+                        style={{
+                          padding: '16px 0',
+                          fontSize: '14px',
+                          color: '#4a5568',
+                          fontWeight: '500',
+                        }}
+                      >
+                        <span
+                          style={{
+                            display: 'inline-block',
+                            width: '8px',
+                            height: '8px',
+                            borderRadius: '50%',
+                            background: priorityStyles[f.priority]?.dot ?? '#ccc',
+                            marginRight: '10px',
+                            flexShrink: 0,
+                          }}
+                        />
                         {f.name}
                       </td>
-                      <td className="fa-table-cell" style={{ fontSize: "14px", color: "#4299e1", fontWeight: "700", padding: "16px 8px 16px 0" }}>{f.mentions}</td>
-                      <td className="fa-col-score fa-table-cell" style={{ padding: "16px 8px 16px 0" }}>
-                        <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                          <div style={{ width: "80px", height: "6px", background: "#edf2f7", borderRadius: "3px", overflow: "hidden" }}>
-                            <div style={{ width: `${Math.min(f.score, 100)}%`, height: "100%", background: "#ed8936" }} />
+                      <td
+                        className="fa-table-cell"
+                        style={{
+                          fontSize: '14px',
+                          color: '#4299e1',
+                          fontWeight: '700',
+                          padding: '16px 8px 16px 0',
+                        }}
+                      >
+                        {f.mentions}
+                      </td>
+                      <td
+                        className="fa-col-score fa-table-cell"
+                        style={{ padding: '16px 8px 16px 0' }}
+                      >
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                          <div
+                            style={{
+                              width: '80px',
+                              height: '6px',
+                              background: '#edf2f7',
+                              borderRadius: '3px',
+                              overflow: 'hidden',
+                            }}
+                          >
+                            <div
+                              style={{
+                                width: `${Math.min(f.score, 100)}%`,
+                                height: '100%',
+                                background: '#ed8936',
+                              }}
+                            />
                           </div>
-                          <span style={{ fontSize: "13px", color: "#ed8936", fontWeight: "700" }}>+{f.score}</span>
+                          <span style={{ fontSize: '13px', color: '#ed8936', fontWeight: '700' }}>
+                            +{f.score}
+                          </span>
                         </div>
                       </td>
-                      <td className="fa-table-cell" style={{ padding: "16px 8px 16px 0" }}>
-                        <span style={{ background: priorityStyles[f.priority]?.bg ?? "#edf2f7", color: priorityStyles[f.priority]?.text ?? "#718096", padding: "4px 12px", borderRadius: "20px", fontSize: "11px", fontWeight: "700", whiteSpace: "nowrap" }}>
+                      <td className="fa-table-cell" style={{ padding: '16px 8px 16px 0' }}>
+                        <span
+                          style={{
+                            background: priorityStyles[f.priority]?.bg ?? '#edf2f7',
+                            color: priorityStyles[f.priority]?.text ?? '#718096',
+                            padding: '4px 12px',
+                            borderRadius: '20px',
+                            fontSize: '11px',
+                            fontWeight: '700',
+                            whiteSpace: 'nowrap',
+                          }}
+                        >
                           {f.priority}
                         </span>
                       </td>
-                      <td className="fa-col-date fa-table-cell" style={{ fontSize: "13px", color: "#718096", padding: "16px 8px 16px 0", whiteSpace: "nowrap" }}>{f.date}</td>
+                      <td
+                        className="fa-col-date fa-table-cell"
+                        style={{
+                          fontSize: '13px',
+                          color: '#718096',
+                          padding: '16px 8px 16px 0',
+                          whiteSpace: 'nowrap',
+                        }}
+                      >
+                        {f.date}
+                      </td>
                     </tr>
                   ))
                 )}
@@ -578,66 +921,248 @@ export default function REPriority() {
         </div>
 
         {/* --- BOTTOM PANELS --- */}
-        <div className="fa-bottom-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "24px" }}>
-
+        <div
+          className="fa-bottom-grid"
+          style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px' }}
+        >
           {/* Sprint Backlog */}
-          <div style={{ background: "#fff", borderRadius: "12px", padding: "24px", boxShadow: "0 1px 3px rgba(0,0,0,0.05)", maxHeight: "480px", overflowY: "auto" }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px", flexWrap: "wrap", gap: "8px" }}>
-              <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                <h2 style={{ fontSize: "15px", fontWeight: "700", color: "#2d3748", margin: 0 }}>Sprint Backlog</h2>
-                <span style={{ background: "#ebf8ff", color: "#3182ce", fontSize: "10px", fontWeight: "800", padding: "2px 8px", borderRadius: "10px", whiteSpace: "nowrap" }}>ACTIVE SPRINT</span>
+          <div
+            style={{
+              background: '#fff',
+              borderRadius: '12px',
+              padding: '24px',
+              boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
+              maxHeight: '480px',
+              overflowY: 'auto',
+            }}
+          >
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                marginBottom: '20px',
+                flexWrap: 'wrap',
+                gap: '8px',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <h2 style={{ fontSize: '15px', fontWeight: '700', color: '#2d3748', margin: 0 }}>
+                  Sprint Backlog
+                </h2>
+                <span
+                  style={{
+                    background: '#ebf8ff',
+                    color: '#3182ce',
+                    fontSize: '10px',
+                    fontWeight: '800',
+                    padding: '2px 8px',
+                    borderRadius: '10px',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  ACTIVE SPRINT
+                </span>
               </div>
-              <span style={{ fontSize: "12px", color: "#cbd5e0" }}>{sprintLoading ? "Loading..." : "Top 3"}</span>
+              <span style={{ fontSize: '12px', color: '#cbd5e0' }}>
+                {sprintLoading ? 'Loading...' : 'Top 3'}
+              </span>
             </div>
-            {sprintLoading && <div style={{ textAlign: "center", padding: "24px 0", color: "#a0aec0", fontSize: "13px" }}>Loading...</div>}
-            {sprintError && <div style={{ textAlign: "center", padding: "24px 0", color: "#e53e3e", fontSize: "13px" }}>{sprintError}</div>}
-            {!sprintLoading && !sprintError && sprintItems.length === 0 && (
-              <div style={{ textAlign: "center", padding: "24px 0", color: "#a0aec0", fontSize: "13px" }}>No high priority items found.</div>
+            {sprintLoading && (
+              <div
+                style={{
+                  textAlign: 'center',
+                  padding: '24px 0',
+                  color: '#a0aec0',
+                  fontSize: '13px',
+                }}
+              >
+                Loading...
+              </div>
             )}
-            {!sprintLoading && !sprintError && sprintItems.map((item) => (
-              <div key={item._id || item.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "12px 0", borderBottom: "1px solid #f7fafc" }}>
-                <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-                  <span style={{ width: "24px", height: "24px", borderRadius: "50%", background: "#4299e1", color: "#fff", fontSize: "12px", fontWeight: "700", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>{item.rank}</span>
-                  <div>
-                    <div style={{ fontSize: "14px", fontWeight: "600", color: "#2d3748" }}>{item.name}</div>
-                    <div style={{ fontSize: "12px", color: "#a0aec0" }}>
-                      {item.mentions} mentions <span style={{ margin: "0 4px" }}>•</span>
-                      <span style={{ color: priorityStyles[item.priority]?.text ?? "#718096" }}>{item.priority}</span>
+            {sprintError && (
+              <div
+                style={{
+                  textAlign: 'center',
+                  padding: '24px 0',
+                  color: '#e53e3e',
+                  fontSize: '13px',
+                }}
+              >
+                {sprintError}
+              </div>
+            )}
+            {!sprintLoading && !sprintError && sprintItems.length === 0 && (
+              <div
+                style={{
+                  textAlign: 'center',
+                  padding: '24px 0',
+                  color: '#a0aec0',
+                  fontSize: '13px',
+                }}
+              >
+                No high priority items found.
+              </div>
+            )}
+            {!sprintLoading &&
+              !sprintError &&
+              sprintItems.map((item) => (
+                <div
+                  key={item._id || item.id}
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    padding: '12px 0',
+                    borderBottom: '1px solid #f7fafc',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                    <span
+                      style={{
+                        width: '24px',
+                        height: '24px',
+                        borderRadius: '50%',
+                        background: '#4299e1',
+                        color: '#fff',
+                        fontSize: '12px',
+                        fontWeight: '700',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        flexShrink: 0,
+                      }}
+                    >
+                      {item.rank}
+                    </span>
+                    <div>
+                      <div style={{ fontSize: '14px', fontWeight: '600', color: '#2d3748' }}>
+                        {item.name}
+                      </div>
+                      <div style={{ fontSize: '12px', color: '#a0aec0' }}>
+                        {item.mentions} mentions <span style={{ margin: '0 4px' }}>•</span>
+                        <span style={{ color: priorityStyles[item.priority]?.text ?? '#718096' }}>
+                          {item.priority}
+                        </span>
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
-            ))}
+              ))}
           </div>
 
           {/* Product Backlog */}
-          <div style={{ background: "#fff", borderRadius: "12px", padding: "24px", boxShadow: "0 1px 3px rgba(0,0,0,0.05)", maxHeight: "480px", overflowY: "auto" }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px", flexWrap: "wrap", gap: "8px" }}>
-              <h2 style={{ fontSize: "15px", fontWeight: "700", color: "#2d3748", margin: 0 }}>Product Backlog</h2>
-              <span style={{ color: "#cbd5e0", fontSize: "12px" }}>{backlogLoading ? "Loading..." : `${backlogItems.length} unresolved`}</span>
+          <div
+            style={{
+              background: '#fff',
+              borderRadius: '12px',
+              padding: '24px',
+              boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
+              maxHeight: '480px',
+              overflowY: 'auto',
+            }}
+          >
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                marginBottom: '20px',
+                flexWrap: 'wrap',
+                gap: '8px',
+              }}
+            >
+              <h2 style={{ fontSize: '15px', fontWeight: '700', color: '#2d3748', margin: 0 }}>
+                Product Backlog
+              </h2>
+              <span style={{ color: '#cbd5e0', fontSize: '12px' }}>
+                {backlogLoading ? 'Loading...' : `${backlogItems.length} unresolved`}
+              </span>
             </div>
-            {backlogLoading && <div style={{ textAlign: "center", padding: "24px 0", color: "#a0aec0", fontSize: "13px" }}>Loading...</div>}
-            {backlogError && <div style={{ textAlign: "center", padding: "24px 0", color: "#e53e3e", fontSize: "13px" }}>{backlogError}</div>}
-            {!backlogLoading && !backlogError && backlogItems.length === 0 && (
-              <div style={{ textAlign: "center", padding: "24px 0", color: "#a0aec0", fontSize: "13px" }}>No negative feedback found.</div>
+            {backlogLoading && (
+              <div
+                style={{
+                  textAlign: 'center',
+                  padding: '24px 0',
+                  color: '#a0aec0',
+                  fontSize: '13px',
+                }}
+              >
+                Loading...
+              </div>
             )}
-            {!backlogLoading && !backlogError && backlogItems.map((item) => (
-              <div key={item._id || item.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "12px 0", borderBottom: "1px solid #f7fafc" }}>
-                <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-                  <span style={{ width: "24px", height: "24px", borderRadius: "50%", background: "#edf2f7", color: "#718096", fontSize: "12px", fontWeight: "700", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>{item.rank}</span>
-                  <div>
-                    <div style={{ fontSize: "14px", fontWeight: "600", color: "#2d3748" }}>{item.name}</div>
-                    <div style={{ fontSize: "12px", color: "#a0aec0" }}>
-                      {item.mentions} mentions <span style={{ margin: "0 4px" }}>•</span>
-                      <span style={{ color: priorityStyles[item.priority]?.text ?? "#718096" }}>{item.priority}</span>
+            {backlogError && (
+              <div
+                style={{
+                  textAlign: 'center',
+                  padding: '24px 0',
+                  color: '#e53e3e',
+                  fontSize: '13px',
+                }}
+              >
+                {backlogError}
+              </div>
+            )}
+            {!backlogLoading && !backlogError && backlogItems.length === 0 && (
+              <div
+                style={{
+                  textAlign: 'center',
+                  padding: '24px 0',
+                  color: '#a0aec0',
+                  fontSize: '13px',
+                }}
+              >
+                No negative feedback found.
+              </div>
+            )}
+            {!backlogLoading &&
+              !backlogError &&
+              backlogItems.map((item) => (
+                <div
+                  key={item._id || item.id}
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    padding: '12px 0',
+                    borderBottom: '1px solid #f7fafc',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                    <span
+                      style={{
+                        width: '24px',
+                        height: '24px',
+                        borderRadius: '50%',
+                        background: '#edf2f7',
+                        color: '#718096',
+                        fontSize: '12px',
+                        fontWeight: '700',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        flexShrink: 0,
+                      }}
+                    >
+                      {item.rank}
+                    </span>
+                    <div>
+                      <div style={{ fontSize: '14px', fontWeight: '600', color: '#2d3748' }}>
+                        {item.name}
+                      </div>
+                      <div style={{ fontSize: '12px', color: '#a0aec0' }}>
+                        {item.mentions} mentions <span style={{ margin: '0 4px' }}>•</span>
+                        <span style={{ color: priorityStyles[item.priority]?.text ?? '#718096' }}>
+                          {item.priority}
+                        </span>
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
-            ))}
+              ))}
           </div>
         </div>
       </div>
     </div>
-  );
+  )
 }

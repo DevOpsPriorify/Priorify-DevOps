@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useState } from 'react'
+import { useNavigate, Link } from 'react-router-dom'
 
 const styles = `
   @import url('https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=DM+Sans:wght@300;400;500&display=swap');
@@ -419,74 +419,77 @@ const styles = `
     .task-card { max-width: 200px; }
     .form-title { font-size: 24px; }
   }
-`;
+`
 
 const TASKS = [
-  { done: true, width: "100%", label: "Research" },
-  { done: true, width: "87%", label: "Design" },
-  { done: false, width: "62%", label: "Code" },
-  { done: false, width: "45%", label: "Test" },
-];
+  { done: true, width: '100%', label: 'Research' },
+  { done: true, width: '87%', label: 'Design' },
+  { done: false, width: '62%', label: 'Code' },
+  { done: false, width: '45%', label: 'Test' },
+]
 
-const API_BASE = "";
+const API_BASE = ''
 
 export default function Login() {
-  const navigate = useNavigate();
-  const [form, setForm] = useState({ email: "", password: "" });
-  const [errors, setErrors] = useState({});
-  const [submitted, setSubmitted] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const navigate = useNavigate()
+  const [form, setForm] = useState({ email: '', password: '' })
+  const [errors, setErrors] = useState({})
+  const [submitted, setSubmitted] = useState(false)
+  const [loading, setLoading] = useState(false)
 
   const validate = () => {
-    const e = {};
-    if (!form.email.match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)) e.email = "Enter a valid email.";
-    if (!form.password) e.password = "Password is required.";
-    return e;
-  };
+    const e = {}
+    if (!form.email.match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)) e.email = 'Enter a valid email.'
+    if (!form.password) e.password = 'Password is required.'
+    return e
+  }
 
   const handleChange = (field) => (e) => {
-    setForm((f) => ({ ...f, [field]: e.target.value }));
-    setErrors((er) => ({ ...er, [field]: undefined }));
-  };
+    setForm((f) => ({ ...f, [field]: e.target.value }))
+    setErrors((er) => ({ ...er, [field]: undefined }))
+  }
 
   const handleSubmit = async () => {
-    const e = validate();
-    if (Object.keys(e).length) { setErrors(e); return; }
+    const e = validate()
+    if (Object.keys(e).length) {
+      setErrors(e)
+      return
+    }
 
-    setLoading(true);
+    setLoading(true)
     try {
       const res = await fetch(`${API_BASE}/api/admin/login`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username: form.email, password: form.password }),
-      });
+      })
 
-      const data = await res.json();
+      const data = await res.json()
 
       if (!res.ok) {
-        setErrors((prev) => ({ ...prev, password: data.message || "Login failed" }));
-        return;
+        setErrors((prev) => ({ ...prev, password: data.message || 'Login failed' }))
+        return
       }
-      localStorage.setItem("loggedInUser", JSON.stringify(data.user));
+      localStorage.setItem('loggedInUser', JSON.stringify(data.user))
 
-      setSubmitted(true);
+      setSubmitted(true)
 
       setTimeout(() => {
-        if (data.user.role === "pm") {
-          navigate("/dashboard");
+        if (data.user.role === 'pm') {
+          navigate('/dashboard')
         } else {
-          navigate("/teamdashboard");
+          navigate('/teamdashboard')
         }
-      }, 800);
+      }, 800)
     } catch {
       setErrors((prev) => ({
         ...prev,
-        password: "Backend not reachable (check server running on 5000)",
-      }));
+        password: 'Backend not reachable (check server running on 5000)',
+      }))
     } finally {
-      setLoading(false);
+      setLoading(false)
     }
-  };
+  }
 
   return (
     <>
@@ -497,8 +500,14 @@ export default function Login() {
           <div className="logo-row">
             <div className="logo-icon">
               <svg viewBox="0 0 20 20" fill="none">
-                <rect x="3" y="3" width="14" height="14" rx="3" fill="white" fillOpacity="0.9"/>
-                <path d="M7 10l2.5 2.5L13 7" stroke="#6c5ce7" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                <rect x="3" y="3" width="14" height="14" rx="3" fill="white" fillOpacity="0.9" />
+                <path
+                  d="M7 10l2.5 2.5L13 7"
+                  stroke="#6c5ce7"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
               </svg>
             </div>
             <span className="logo-name">Priorify</span>
@@ -508,11 +517,21 @@ export default function Login() {
             <div className="success-overlay">
               <div className="success-icon">
                 <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
-                  <path d="M6 16l7 7 13-13" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
+                  <path
+                    d="M6 16l7 7 13-13"
+                    stroke="white"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
                 </svg>
               </div>
               <div className="success-title">Welcome Back! 👋</div>
-              <div className="success-sub">You're signed in successfully.<br/>Redirecting to your dashboard…</div>
+              <div className="success-sub">
+                You're signed in successfully.
+                <br />
+                Redirecting to your dashboard…
+              </div>
             </div>
           ) : (
             <>
@@ -522,9 +541,11 @@ export default function Login() {
               <div className="field">
                 <label>Email</label>
                 <input
-                  type="email" placeholder="Enter the email"
-                  value={form.email} onChange={handleChange("email")}
-                  className={errors.email ? "error" : ""}
+                  type="email"
+                  placeholder="Enter the email"
+                  value={form.email}
+                  onChange={handleChange('email')}
+                  className={errors.email ? 'error' : ''}
                   autoComplete="off"
                 />
                 {errors.email && <div className="error-msg">{errors.email}</div>}
@@ -533,9 +554,11 @@ export default function Login() {
               <div className="field">
                 <label>Password</label>
                 <input
-                  type="password" placeholder="Enter the Password"
-                  value={form.password} onChange={handleChange("password")}
-                  className={errors.password ? "error" : ""}
+                  type="password"
+                  placeholder="Enter the Password"
+                  value={form.password}
+                  onChange={handleChange('password')}
+                  className={errors.password ? 'error' : ''}
                   autoComplete="new-password"
                 />
                 {errors.password && <div className="error-msg">{errors.password}</div>}
@@ -547,23 +570,23 @@ export default function Login() {
                   className="forgot-btn"
                   onClick={async () => {
                     if (!form.email) {
-                      setErrors((p) => ({ ...p, email: "Enter email first." }));
-                      return;
+                      setErrors((p) => ({ ...p, email: 'Enter email first.' }))
+                      return
                     }
                     try {
                       const res = await fetch(`${API_BASE}/api/admin/forgot-password`, {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({ username: form.email }),
-                      });
-                      const data = await res.json();
+                      })
+                      const data = await res.json()
                       if (!res.ok) {
-                        setErrors((p) => ({ ...p, email: data.message || "Failed to send OTP" }));
-                        return;
+                        setErrors((p) => ({ ...p, email: data.message || 'Failed to send OTP' }))
+                        return
                       }
-                      navigate("/forgot", { state: { email: form.email } });
+                      navigate('/forgot', { state: { email: form.email } })
                     } catch {
-                      setErrors((p) => ({ ...p, email: "Backend not reachable" }));
+                      setErrors((p) => ({ ...p, email: 'Backend not reachable' }))
                     }
                   }}
                 >
@@ -572,7 +595,7 @@ export default function Login() {
               </div>
 
               <button className="btn-submit" onClick={handleSubmit} disabled={loading}>
-                {loading ? "Signing in…" : "Sign in"}
+                {loading ? 'Signing in…' : 'Sign in'}
               </button>
 
               <div className="signup-row">
@@ -587,7 +610,13 @@ export default function Login() {
           <div className="task-card">
             <div className="check-float">
               <svg viewBox="0 0 16 16" fill="none">
-                <path d="M3 8l3.5 3.5L13 5" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                <path
+                  d="M3 8l3.5 3.5L13 5"
+                  stroke="#fff"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
               </svg>
             </div>
             {TASKS.map((t, i) => (
@@ -595,7 +624,13 @@ export default function Login() {
                 {t.done ? (
                   <div className="task-check">
                     <svg viewBox="0 0 11 11" fill="none">
-                      <path d="M2 5.5l2.5 2.5 4.5-4.5" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
+                      <path
+                        d="M2 5.5l2.5 2.5 4.5-4.5"
+                        stroke="#fff"
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
                     </svg>
                   </div>
                 ) : (
@@ -610,10 +645,12 @@ export default function Login() {
           </div>
 
           <div className="right-text">
-            <p>Manage your tasks in an <strong>easy and more efficient way</strong> with Priorify.</p>
+            <p>
+              Manage your tasks in an <strong>easy and more efficient way</strong> with Priorify.
+            </p>
           </div>
         </div>
       </div>
     </>
-  );
+  )
 }
