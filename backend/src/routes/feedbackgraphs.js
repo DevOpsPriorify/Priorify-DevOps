@@ -1,10 +1,10 @@
-const express = require("express");
-const router = express.Router();
-const mongoose = require("mongoose");
-const SentimentResult = require("../models/Sentimentresult");
+const express = require('express')
+const router = express.Router()
+const mongoose = require('mongoose')
+const SentimentResult = require('../models/Sentimentresult')
 
 const HistoryFeedback = mongoose.model(
-  "History_feedback",
+  'History_feedback',
   new mongoose.Schema({
     date: String,
     timestamp: Date,
@@ -14,120 +14,140 @@ const HistoryFeedback = mongoose.model(
       low: Number,
     },
   }),
-  "History_feedback"
-);
+  'History_feedback'
+)
 
 // --- Route 1: SentimentResult stats (cards, donut, priority bars) ---
-router.get("/stats", async (req, res) => {
+router.get('/stats', async (req, res) => {
   try {
-    const all = await SentimentResult.find({});
-    const total = all.length;
+    const all = await SentimentResult.find({})
+    const total = all.length
 
-    const positiveCount = all.filter(f => f.sentiment === "Positive").length;
-    const negativeCount = all.filter(f => f.sentiment === "Negative").length;
-    const neutralCount  = all.filter(f => f.sentiment === "Neutral").length;
+    const positiveCount = all.filter((f) => f.sentiment === 'Positive').length
+    const negativeCount = all.filter((f) => f.sentiment === 'Negative').length
+    const neutralCount = all.filter((f) => f.sentiment === 'Neutral').length
 
-    const highCount   = all.filter(f => f.priority === "High").length;
-    const mediumCount = all.filter(f => f.priority === "Medium").length;
-    const lowCount    = all.filter(f => f.priority === "Low").length;
+    const highCount = all.filter((f) => f.priority === 'High').length
+    const mediumCount = all.filter((f) => f.priority === 'Medium').length
+    const lowCount = all.filter((f) => f.priority === 'Low').length
 
-    const monthNames = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-    const trendMap = {};
+    const monthNames = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ]
+    const trendMap = {}
 
-    all.forEach(doc => {
-      const date = new Date(doc.createdAt);
-      const monthKey = monthNames[date.getMonth()];
+    all.forEach((doc) => {
+      const date = new Date(doc.createdAt)
+      const monthKey = monthNames[date.getMonth()]
       if (!trendMap[monthKey]) {
-        trendMap[monthKey] = { month: monthKey, positive: 0, negative: 0, monthIndex: date.getMonth() };
+        trendMap[monthKey] = {
+          month: monthKey,
+          positive: 0,
+          negative: 0,
+          monthIndex: date.getMonth(),
+        }
       }
-      if (doc.sentiment === "Positive") trendMap[monthKey].positive += 1;
-      if (doc.sentiment === "Negative") trendMap[monthKey].negative += 1;
-    });
+      if (doc.sentiment === 'Positive') trendMap[monthKey].positive += 1
+      if (doc.sentiment === 'Negative') trendMap[monthKey].negative += 1
+    })
 
-    const sentimentTrend = Object.values(trendMap).sort((a, b) => a.monthIndex - b.monthIndex);
+    const sentimentTrend = Object.values(trendMap).sort((a, b) => a.monthIndex - b.monthIndex)
 
     res.json({
       total,
       sentimentCounts: {
         positive: positiveCount,
         negative: negativeCount,
-        neutral:  neutralCount,
+        neutral: neutralCount,
       },
       sentimentPercentages: {
         positive: total ? Math.round((positiveCount / total) * 100) : 0,
         negative: total ? Math.round((negativeCount / total) * 100) : 0,
-        neutral:  total ? Math.round((neutralCount  / total) * 100) : 0,
+        neutral: total ? Math.round((neutralCount / total) * 100) : 0,
       },
       priorityCounts: {
-        high:   highCount,
+        high: highCount,
         medium: mediumCount,
-        low:    lowCount,
+        low: lowCount,
       },
       sentimentTrend,
-    });
-
+    })
   } catch (err) {
-    console.error("feedbackgraphs/stats error:", err);
-    res.status(500).json({ message: "Server error" });
+    console.error('feedbackgraphs/stats error:', err)
+    res.status(500).json({ message: 'Server error' })
   }
-});
+})
 
 // --- Route 2: History_feedback stats (trend graph only) ---
-router.get("/history-stats", async (req, res) => {
+router.get('/history-stats', async (req, res) => {
   try {
-    const now = new Date();
-    const thirtyDaysAgo = new Date();
-    thirtyDaysAgo.setDate(now.getDate() - 29);
+    const now = new Date()
+    const thirtyDaysAgo = new Date()
+    thirtyDaysAgo.setDate(now.getDate() - 29)
 
     // ✅ Fetch ALL records, filter by date in JS (avoids string vs Date mismatch)
-    const allRecords = await HistoryFeedback.find({});
+    const allRecords = await HistoryFeedback.find({})
 
     const records = allRecords.filter((r) => {
-      const d = r.timestamp ? new Date(r.timestamp) : new Date(r.date);
-      return d >= thirtyDaysAgo && d <= now;
-    });
+      const d = r.timestamp ? new Date(r.timestamp) : new Date(r.date)
+      return d >= thirtyDaysAgo && d <= now
+    })
 
-    let totalPositive     = 0;
-    let totalNegativeHigh = 0;
-    let totalNegativeLow  = 0;
+    let totalPositive = 0
+    let totalNegativeHigh = 0
+    let totalNegativeLow = 0
 
-    const dayMap = {};
+    const dayMap = {}
     for (let i = 29; i >= 0; i--) {
-      const d = new Date();
-      d.setDate(now.getDate() - i);
-      const label = d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
-      dayMap[label] = { day: label, positive: 0, negative: 0, sortIndex: 29 - i };
+      const d = new Date()
+      d.setDate(now.getDate() - i)
+      const label = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+      dayMap[label] = { day: label, positive: 0, negative: 0, sortIndex: 29 - i }
     }
 
     records.forEach((r) => {
-      const pos     = r.positive       || 0;
-      const negHigh = r.negative?.high || 0;
-      const negLow  = r.negative?.low  || 0;
+      const pos = r.positive || 0
+      const negHigh = r.negative?.high || 0
+      const negLow = r.negative?.low || 0
 
-      totalPositive     += pos;
-      totalNegativeHigh += negHigh;
-      totalNegativeLow  += negLow;
+      totalPositive += pos
+      totalNegativeHigh += negHigh
+      totalNegativeLow += negLow
 
-      const dateObj = r.timestamp ? new Date(r.timestamp) : new Date(r.date);
-      const label   = dateObj.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+      const dateObj = r.timestamp ? new Date(r.timestamp) : new Date(r.date)
+      const label = dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
 
       if (dayMap[label]) {
-        dayMap[label].positive += pos;
-        dayMap[label].negative += (negHigh + negLow);
+        dayMap[label].positive += pos
+        dayMap[label].negative += negHigh + negLow
       }
-    });
+    })
 
-    const totalNegative = totalNegativeHigh + totalNegativeLow;
-    const total         = totalPositive + totalNegative;
+    const totalNegative = totalNegativeHigh + totalNegativeLow
+    const total = totalPositive + totalNegative
 
     const sentimentTrend = Object.values(dayMap)
       .sort((a, b) => a.sortIndex - b.sortIndex)
-      .map(({ day, positive, negative }) => ({ day, positive, negative }));
+      .map(({ day, positive, negative }) => ({ day, positive, negative }))
 
     // 👇 Add this temporarily to confirm data is being found
-    console.log("Total records found:", allRecords.length);
-    console.log("Records in last 30 days:", records.length);
-    console.log("Trend sample:", sentimentTrend.filter(d => d.positive > 0 || d.negative > 0));
+    console.log('Total records found:', allRecords.length)
+    console.log('Records in last 30 days:', records.length)
+    console.log(
+      'Trend sample:',
+      sentimentTrend.filter((d) => d.positive > 0 || d.negative > 0)
+    )
 
     res.json({
       total,
@@ -138,26 +158,24 @@ router.get("/history-stats", async (req, res) => {
         neutral: 0,
       },
       priorityCounts: {
-        high:   totalNegativeHigh,
+        high: totalNegativeHigh,
         medium: totalNegativeLow,
-        low:    totalPositive,
+        low: totalPositive,
       },
       sentimentTrend,
-    });
-
+    })
   } catch (err) {
-    console.error("feedbackgraphs/history-stats error:", err);
-    res.status(500).json({ message: "Server error" });
+    console.error('feedbackgraphs/history-stats error:', err)
+    res.status(500).json({ message: 'Server error' })
   }
-});
+})
 
-
-router.get("/debug", async (req, res) => {
-  const all = await HistoryFeedback.find({});
+router.get('/debug', async (req, res) => {
+  const all = await HistoryFeedback.find({})
   res.json({
     count: all.length,
     sample: all.slice(0, 3),
-  });
-});
+  })
+})
 
-module.exports = router;
+module.exports = router

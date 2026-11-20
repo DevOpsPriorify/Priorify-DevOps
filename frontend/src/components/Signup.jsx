@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useNavigate, useLocation, Link } from "react-router-dom";
+import { useState } from 'react'
+import { useNavigate, useLocation, Link } from 'react-router-dom'
 
 const styles = `
   @import url('https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=DM+Sans:wght@300;400;500&display=swap');
@@ -534,64 +534,73 @@ const styles = `
     .form-title { font-size: 22px; }
     .stat-num { font-size: 16px; }
   }
-`;
+`
 
 const SKILLS = [
-  { label: "Design", width: "72%" },
-  { label: "Research", width: "55%" },
-  { label: "Dev", width: "38%" },
-];
+  { label: 'Design', width: '72%' },
+  { label: 'Research', width: '55%' },
+  { label: 'Dev', width: '38%' },
+]
 
-const API_BASE = "";
+const API_BASE = ''
 
 export default function TaskySignup() {
-  const navigate = useNavigate();
-  const location = useLocation();
-  const roleState = location.state || {};
+  const navigate = useNavigate()
+  const location = useLocation()
+  const roleState = location.state || {}
 
-  const roleLabel = roleState.role === "pm"
-    ? "Project Manager"
-    : roleState.subrole === "developer"
-    ? "Developer"
-    : roleState.subrole === "maintenance_engineer"
-    ? "Maintenance Engineer"
-    : roleState.subrole === "requirement_engineer"
-    ? "Requirement Engineer"
-    : null;
+  const roleLabel =
+    roleState.role === 'pm'
+      ? 'Project Manager'
+      : roleState.subrole === 'developer'
+        ? 'Developer'
+        : roleState.subrole === 'maintenance_engineer'
+          ? 'Maintenance Engineer'
+          : roleState.subrole === 'requirement_engineer'
+            ? 'Requirement Engineer'
+            : null
 
   const [form, setForm] = useState({
-    firstName: "", lastName: "", email: "", password: "", confirmPassword: "", agreed: false,
-  });
-  const [errors, setErrors] = useState({});
-  const [submitted, setSubmitted] = useState(false);
-  const [loading, setLoading] = useState(false);
+    firstName: '',
+    lastName: '',
+    email: '',
+    password: '',
+    confirmPassword: '',
+    agreed: false,
+  })
+  const [errors, setErrors] = useState({})
+  const [submitted, setSubmitted] = useState(false)
+  const [loading, setLoading] = useState(false)
 
   const validate = () => {
-    const e = {};
-    if (!form.firstName.trim()) e.firstName = "Required field.";
-    if (!form.lastName.trim()) e.lastName = "Required field.";
-    if (!form.email.match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)) e.email = "Enter a valid email.";
-    if (form.password.length < 8) e.password = "Minimum 8 characters required.";
-    if (form.confirmPassword !== form.password) e.confirmPassword = "Passwords do not match.";
-    if (!form.agreed) e.agreed = "You must agree to continue.";
-    return e;
-  };
+    const e = {}
+    if (!form.firstName.trim()) e.firstName = 'Required field.'
+    if (!form.lastName.trim()) e.lastName = 'Required field.'
+    if (!form.email.match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)) e.email = 'Enter a valid email.'
+    if (form.password.length < 8) e.password = 'Minimum 8 characters required.'
+    if (form.confirmPassword !== form.password) e.confirmPassword = 'Passwords do not match.'
+    if (!form.agreed) e.agreed = 'You must agree to continue.'
+    return e
+  }
 
   const handleChange = (field) => (e) => {
-    const val = e.target.type === "checkbox" ? e.target.checked : e.target.value;
-    setForm((f) => ({ ...f, [field]: val }));
-    setErrors((er) => ({ ...er, [field]: undefined }));
-  };
+    const val = e.target.type === 'checkbox' ? e.target.checked : e.target.value
+    setForm((f) => ({ ...f, [field]: val }))
+    setErrors((er) => ({ ...er, [field]: undefined }))
+  }
 
   const handleSubmit = async () => {
-    const e = validate();
-    if (Object.keys(e).length) { setErrors(e); return; }
+    const e = validate()
+    if (Object.keys(e).length) {
+      setErrors(e)
+      return
+    }
 
-    setLoading(true);
+    setLoading(true)
     try {
       const res = await fetch(`${API_BASE}/api/admin/signup`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           firstName: form.firstName,
           lastName: form.lastName,
@@ -600,35 +609,35 @@ export default function TaskySignup() {
           role: roleState.role || null,
           subrole: roleState.subrole || null,
         }),
-      });
+      })
 
-      const data = await res.json();
+      const data = await res.json()
 
       if (!res.ok) {
-        setErrors((prev) => ({ ...prev, email: data.message || "Signup failed" }));
-        return;
+        setErrors((prev) => ({ ...prev, email: data.message || 'Signup failed' }))
+        return
       }
 
-      localStorage.setItem("loggedInUser", JSON.stringify(data.user));
+      localStorage.setItem('loggedInUser', JSON.stringify(data.user))
 
-      setSubmitted(true);
+      setSubmitted(true)
 
       setTimeout(() => {
-        if (data.user.role === "pm") {
-          navigate("/dashboard");       // Project Manager
+        if (data.user.role === 'pm') {
+          navigate('/dashboard') // Project Manager
         } else {
-          navigate("/teamdashboard");   // Engineers
+          navigate('/teamdashboard') // Engineers
         }
-      }, 1200);
+      }, 1200)
     } catch {
       setErrors((prev) => ({
         ...prev,
-        email: "Backend not reachable (check server running on 5000)",
-      }));
+        email: 'Backend not reachable (check server running on 5000)',
+      }))
     } finally {
-      setLoading(false);
+      setLoading(false)
     }
-  };
+  }
 
   return (
     <>
@@ -639,8 +648,14 @@ export default function TaskySignup() {
           <div className="left-logo-row">
             <div className="left-logo-icon">
               <svg viewBox="0 0 20 20" fill="none">
-                <rect x="3" y="3" width="14" height="14" rx="3" fill="white" fillOpacity="0.9"/>
-                <path d="M7 10l2.5 2.5L13 7" stroke="#6c5ce7" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                <rect x="3" y="3" width="14" height="14" rx="3" fill="white" fillOpacity="0.9" />
+                <path
+                  d="M7 10l2.5 2.5L13 7"
+                  stroke="#6c5ce7"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
               </svg>
             </div>
             <span className="left-logo-name">Priorify</span>
@@ -657,7 +672,13 @@ export default function TaskySignup() {
                 </div>
                 <div className="check-badge">
                   <svg viewBox="0 0 14 14" fill="none">
-                    <path d="M2.5 7l3 3 6-6" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                    <path
+                      d="M2.5 7l3 3 6-6"
+                      stroke="#fff"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
                   </svg>
                 </div>
               </div>
@@ -673,7 +694,9 @@ export default function TaskySignup() {
               </div>
               {SKILLS.map((s) => (
                 <div className="skill-row" key={s.label}>
-                  <div className="skill-label"><span>{s.label}</span></div>
+                  <div className="skill-label">
+                    <span>{s.label}</span>
+                  </div>
                   <div className="skill-bar-bg">
                     <div className="skill-bar-fill" style={{ width: s.width }} />
                   </div>
@@ -681,7 +704,10 @@ export default function TaskySignup() {
               ))}
             </div>
             <div className="left-text">
-              <p>Join thousands managing tasks in an <strong>easy and efficient way</strong> with Priorify.</p>
+              <p>
+                Join thousands managing tasks in an <strong>easy and efficient way</strong> with
+                Priorify.
+              </p>
             </div>
           </div>
         </div>
@@ -692,11 +718,20 @@ export default function TaskySignup() {
             <div className="success-overlay">
               <div className="success-icon">
                 <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
-                  <path d="M6 16l7 7 13-13" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
+                  <path
+                    d="M6 16l7 7 13-13"
+                    stroke="white"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
                 </svg>
               </div>
               <div className="success-title">Account Created! 🎉</div>
-              <div className="success-sub">Welcome to Priorify, {form.firstName}.<br/>You're all set to start managing tasks.</div>
+              <div className="success-sub">
+                Welcome to Priorify, {form.firstName}.<br />
+                You're all set to start managing tasks.
+              </div>
             </div>
           ) : (
             <>
@@ -714,18 +749,22 @@ export default function TaskySignup() {
                 <div className="field">
                   <label>First Name</label>
                   <input
-                    type="text" placeholder="Enter first name"
-                    value={form.firstName} onChange={handleChange("firstName")}
-                    className={errors.firstName ? "error" : ""}
+                    type="text"
+                    placeholder="Enter first name"
+                    value={form.firstName}
+                    onChange={handleChange('firstName')}
+                    className={errors.firstName ? 'error' : ''}
                   />
                   {errors.firstName && <div className="error-msg">{errors.firstName}</div>}
                 </div>
                 <div className="field">
                   <label>Last Name</label>
                   <input
-                    type="text" placeholder="Enter last name"
-                    value={form.lastName} onChange={handleChange("lastName")}
-                    className={errors.lastName ? "error" : ""}
+                    type="text"
+                    placeholder="Enter last name"
+                    value={form.lastName}
+                    onChange={handleChange('lastName')}
+                    className={errors.lastName ? 'error' : ''}
                   />
                   {errors.lastName && <div className="error-msg">{errors.lastName}</div>}
                 </div>
@@ -734,9 +773,11 @@ export default function TaskySignup() {
               <div className="field">
                 <label>Email</label>
                 <input
-                  type="email" placeholder="Enter your email"
-                  value={form.email} onChange={handleChange("email")}
-                  className={errors.email ? "error" : ""}
+                  type="email"
+                  placeholder="Enter your email"
+                  value={form.email}
+                  onChange={handleChange('email')}
+                  className={errors.email ? 'error' : ''}
                 />
                 {errors.email && <div className="error-msg">{errors.email}</div>}
               </div>
@@ -744,9 +785,11 @@ export default function TaskySignup() {
               <div className="field">
                 <label>Password</label>
                 <input
-                  type="password" placeholder="Create a password"
-                  value={form.password} onChange={handleChange("password")}
-                  className={errors.password ? "error" : ""}
+                  type="password"
+                  placeholder="Create a password"
+                  value={form.password}
+                  onChange={handleChange('password')}
+                  className={errors.password ? 'error' : ''}
                 />
                 {errors.password && <div className="error-msg">{errors.password}</div>}
               </div>
@@ -754,32 +797,43 @@ export default function TaskySignup() {
               <div className="field">
                 <label>Confirm Password</label>
                 <input
-                  type="password" placeholder="Repeat your password"
-                  value={form.confirmPassword} onChange={handleChange("confirmPassword")}
-                  className={errors.confirmPassword ? "error" : ""}
+                  type="password"
+                  placeholder="Repeat your password"
+                  value={form.confirmPassword}
+                  onChange={handleChange('confirmPassword')}
+                  className={errors.confirmPassword ? 'error' : ''}
                 />
-                {errors.confirmPassword && <div className="error-msg">{errors.confirmPassword}</div>}
+                {errors.confirmPassword && (
+                  <div className="error-msg">{errors.confirmPassword}</div>
+                )}
               </div>
 
               <div className="terms-row">
                 <div className="checkbox-wrap">
-                  <input type="checkbox" checked={form.agreed} onChange={handleChange("agreed")} />
+                  <input type="checkbox" checked={form.agreed} onChange={handleChange('agreed')} />
                   <div className="checkbox-custom">
                     <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
-                      <path d="M1.5 5l2.5 2.5 4.5-4.5" stroke="white" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
+                      <path
+                        d="M1.5 5l2.5 2.5 4.5-4.5"
+                        stroke="white"
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
                     </svg>
                   </div>
                 </div>
                 <div>
                   <div className="terms-text">
-                    I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>
+                    I agree to the <a href="#">Terms of Service</a> and{' '}
+                    <a href="#">Privacy Policy</a>
                   </div>
                   {errors.agreed && <div className="error-msg">{errors.agreed}</div>}
                 </div>
               </div>
 
               <button className="btn-submit" onClick={handleSubmit} disabled={loading}>
-                {loading ? "Creating Account…" : "Create Account"}
+                {loading ? 'Creating Account…' : 'Create Account'}
               </button>
 
               <div className="signin-row">
@@ -790,5 +844,5 @@ export default function TaskySignup() {
         </div>
       </div>
     </>
-  );
+  )
 }

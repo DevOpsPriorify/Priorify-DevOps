@@ -1,63 +1,55 @@
-const bcrypt = require("bcryptjs");
-const Admin = require("../models/Admin");
-const crypto = require("crypto");
-const nodemailer = require("nodemailer");
-const Engineer = require("../models/Engineer");
+const bcrypt = require('bcryptjs')
+const Admin = require('../models/Admin')
+const crypto = require('crypto')
+const nodemailer = require('nodemailer')
+const Engineer = require('../models/Engineer')
 
 exports.createAdmin = async (req, res) => {
   try {
-
-    const { firstName, lastName, username, password, role, subrole } = req.body;
+    const { firstName, lastName, username, password, role, subrole } = req.body
 
     if (!username || username.trim().length < 3) {
-      return res.status(400).json({ message: "Username must be at least 3 chars." });
+      return res.status(400).json({ message: 'Username must be at least 3 chars.' })
     }
 
     if (!password || password.length < 8) {
-      return res.status(400).json({ message: "Password must be at least 8 chars." });
+      return res.status(400).json({ message: 'Password must be at least 8 chars.' })
     }
-    const existingAdmin = await Admin.findOne({ username: username.trim() });
-const existingEngineer = await Engineer.findOne({ username: username.trim() });
+    const existingAdmin = await Admin.findOne({ username: username.trim() })
+    const existingEngineer = await Engineer.findOne({ username: username.trim() })
 
-if (existingAdmin || existingEngineer) {
-  return res.status(409).json({ message: "Username already exists." });
-}
-    const passwordHash = await bcrypt.hash(password, 10);
+    if (existingAdmin || existingEngineer) {
+      return res.status(409).json({ message: 'Username already exists.' })
+    }
+    const passwordHash = await bcrypt.hash(password, 10)
 
     // PROJECT MANAGER -> ADMIN TABLE
-    if (role === "pm") {
-
-      const existing = await Admin.findOne({ username: username.trim() });
-
-      
+    if (role === 'pm') {
+      const existing = await Admin.findOne({ username: username.trim() })
 
       const admin = await Admin.create({
         firstName: firstName.trim(),
         lastName: lastName.trim(),
         username: username.trim(),
         passwordHash,
-        role: "admin"
-      });
+        role: 'admin',
+      })
 
       return res.status(201).json({
-      message: "Admin created",
-      user: {
-        id: admin._id,
-        firstName: admin.firstName,
-        lastName: admin.lastName,
-        username: admin.username,
-        role: "pm"
-      }
-});
-
+        message: 'Admin created',
+        user: {
+          id: admin._id,
+          firstName: admin.firstName,
+          lastName: admin.lastName,
+          username: admin.username,
+          role: 'pm',
+        },
+      })
     }
 
     // TEAM MEMBER -> ENGINEER TABLE
-    if (role === "tm") {
-
-      const existing = await Engineer.findOne({ username: username.trim() });
-
-      
+    if (role === 'tm') {
+      const existing = await Engineer.findOne({ username: username.trim() })
 
       const engineer = await Engineer.create({
         firstName: firstName.trim(),
@@ -66,231 +58,225 @@ if (existingAdmin || existingEngineer) {
         role: subrole,
         passwordHash,
         appointed: false,
-        appointedBy: null
-      });
+        appointedBy: null,
+      })
 
       return res.status(201).json({
-        message: "Engineer created",
+        message: 'Engineer created',
         user: {
           id: engineer._id,
           firstName: engineer.firstName,
           lastName: engineer.lastName,
           username: engineer.username,
-          role: engineer.role
-        }
-      });
-
+          role: engineer.role,
+        },
+      })
     }
-
   } catch (err) {
-
-    console.error(err);
-    return res.status(500).json({ message: "Server error" });
-
+    console.error(err)
+    return res.status(500).json({ message: 'Server error' })
   }
-};
+}
 
 exports.loginAdmin = async (req, res) => {
   try {
-    const { username, password } = req.body;
+    const { username, password } = req.body
 
     if (!username || !password) {
-      return res.status(400).json({ message: "Username and password are required." });
+      return res.status(400).json({ message: 'Username and password are required.' })
     }
 
     // Check admin first
-    let user = await Admin.findOne({ username: username.trim() });
-    let role = "pm";
+    let user = await Admin.findOne({ username: username.trim() })
+    let role = 'pm'
 
     if (!user) {
       // If not admin, check engineer
-      user = await Engineer.findOne({ username: username.trim() });
-      role = user?.role;
+      user = await Engineer.findOne({ username: username.trim() })
+      role = user?.role
     }
 
     if (!user) {
-      return res.status(401).json({ message: "Invalid credentials." });
+      return res.status(401).json({ message: 'Invalid credentials.' })
     }
 
-    const ok = await bcrypt.compare(password, user.passwordHash);
+    const ok = await bcrypt.compare(password, user.passwordHash)
 
     if (!ok) {
-      return res.status(401).json({ message: "Invalid credentials." });
+      return res.status(401).json({ message: 'Invalid credentials.' })
     }
 
     return res.status(200).json({
-      message: "Login successful",
+      message: 'Login successful',
       user: {
         id: user._id,
         firstName: user.firstName,
         lastName: user.lastName,
         username: user.username,
-        role
-      }
-    });
-
+        role,
+      },
+    })
   } catch (err) {
-    console.error(err);
-    return res.status(500).json({ message: "Server error" });
+    console.error(err)
+    return res.status(500).json({ message: 'Server error' })
   }
-};
+}
 
-const makeOtp = () => String(Math.floor(1000 + Math.random() * 9000)); // 4-digit
+const makeOtp = () => String(Math.floor(1000 + Math.random() * 9000)) // 4-digit
 
 const transporter = nodemailer.createTransport({
-  service: "gmail",
+  service: 'gmail',
   auth: {
     user: process.env.EMAIL_USER,
     pass: process.env.EMAIL_PASS, // ✅ app password
   },
-});
+})
 
 exports.forgotPassword = async (req, res) => {
   try {
-    const { username } = req.body; // email
+    const { username } = req.body // email
 
     if (!username) {
-      return res.status(400).json({ message: "Email is required." });
+      return res.status(400).json({ message: 'Email is required.' })
     }
 
-    let user = await Admin.findOne({ username: username.trim() });
-    let table = "admin";
+    let user = await Admin.findOne({ username: username.trim() })
+    let table = 'admin'
 
     if (!user) {
-      user = await Engineer.findOne({ username: username.trim() });
-      table = "engineer";
+      user = await Engineer.findOne({ username: username.trim() })
+      table = 'engineer'
     }
 
     if (!user) {
-      return res.status(404).json({ message: "No user found with this email." });
+      return res.status(404).json({ message: 'No user found with this email.' })
     }
 
-    const otp = makeOtp();
+    const otp = makeOtp()
 
-    const otpHash = crypto.createHash("sha256").update(otp).digest("hex");
+    const otpHash = crypto.createHash('sha256').update(otp).digest('hex')
 
-    user.resetOtpHash = otpHash;
-    user.resetOtpExpires = new Date(Date.now() + 2 * 60 * 1000);
-    await user.save();
+    user.resetOtpHash = otpHash
+    user.resetOtpExpires = new Date(Date.now() + 2 * 60 * 1000)
+    await user.save()
 
     await transporter.sendMail({
       from: process.env.EMAIL_USER,
       to: user.username,
-      subject: "Priorify Reset OTP",
+      subject: 'Priorify Reset OTP',
       text: `Your OTP is: ${otp}\nThis OTP expires in 2 minutes.`,
-    });
+    })
 
-    return res.status(200).json({ message: "OTP sent to email." });
+    return res.status(200).json({ message: 'OTP sent to email.' })
   } catch (err) {
-    console.error("forgotPassword error:", err);
-    return res.status(500).json({ message: "Server error" });
+    console.error('forgotPassword error:', err)
+    return res.status(500).json({ message: 'Server error' })
   }
-};
+}
 
 exports.verifyOtp = async (req, res) => {
   try {
-    const { username, otp } = req.body;
+    const { username, otp } = req.body
 
     if (!username || !otp) {
-      return res.status(400).json({ message: "Email and OTP are required." });
+      return res.status(400).json({ message: 'Email and OTP are required.' })
     }
 
-    let user = await Admin.findOne({ username: username.trim() });
+    let user = await Admin.findOne({ username: username.trim() })
 
     if (!user) {
-      user = await Engineer.findOne({ username: username.trim() });
+      user = await Engineer.findOne({ username: username.trim() })
     }
 
-    if (!user) return res.status(404).json({ message: "User not found." });
+    if (!user) return res.status(404).json({ message: 'User not found.' })
 
     if (!user.resetOtpHash || !user.resetOtpExpires) {
-      return res.status(400).json({ message: "OTP not requested." });
+      return res.status(400).json({ message: 'OTP not requested.' })
     }
 
     if (user.resetOtpExpires.getTime() < Date.now()) {
-      return res.status(400).json({ message: "OTP expired." });
+      return res.status(400).json({ message: 'OTP expired.' })
     }
 
-    const otpHash = crypto.createHash("sha256").update(String(otp)).digest("hex");
+    const otpHash = crypto.createHash('sha256').update(String(otp)).digest('hex')
     if (otpHash !== user.resetOtpHash) {
-      return res.status(400).json({ message: "Invalid OTP." });
+      return res.status(400).json({ message: 'Invalid OTP.' })
     }
 
-    return res.status(200).json({ message: "OTP verified." });
+    return res.status(200).json({ message: 'OTP verified.' })
   } catch (err) {
-    console.error("verifyOtp error:", err);
-    return res.status(500).json({ message: "Server error" });
+    console.error('verifyOtp error:', err)
+    return res.status(500).json({ message: 'Server error' })
   }
-};
+}
 
 exports.resetPassword = async (req, res) => {
   try {
-    const { username, otp, newPassword } = req.body;
+    const { username, otp, newPassword } = req.body
 
     if (!username || !otp || !newPassword) {
-      return res.status(400).json({ message: "Email, OTP, and newPassword are required." });
+      return res.status(400).json({ message: 'Email, OTP, and newPassword are required.' })
     }
 
     if (newPassword.length < 8) {
-      return res.status(400).json({ message: "Password must be at least 8 characters." });
+      return res.status(400).json({ message: 'Password must be at least 8 characters.' })
     }
 
-    let user = await Admin.findOne({ username: username.trim() });
+    let user = await Admin.findOne({ username: username.trim() })
 
     if (!user) {
-      user = await Engineer.findOne({ username: username.trim() });
+      user = await Engineer.findOne({ username: username.trim() })
     }
 
-    if (!user) return res.status(404).json({ message: "User not found." });
+    if (!user) return res.status(404).json({ message: 'User not found.' })
 
     if (!user.resetOtpHash || !user.resetOtpExpires) {
-      return res.status(400).json({ message: "OTP not requested." });
+      return res.status(400).json({ message: 'OTP not requested.' })
     }
 
     if (user.resetOtpExpires.getTime() < Date.now()) {
-      return res.status(400).json({ message: "OTP expired." });
+      return res.status(400).json({ message: 'OTP expired.' })
     }
 
-    const otpHash = crypto.createHash("sha256").update(String(otp)).digest("hex");
+    const otpHash = crypto.createHash('sha256').update(String(otp)).digest('hex')
     if (otpHash !== user.resetOtpHash) {
-      return res.status(400).json({ message: "Invalid OTP." });
+      return res.status(400).json({ message: 'Invalid OTP.' })
     }
 
-    user.passwordHash = await bcrypt.hash(newPassword, 10);
-    user.resetOtpHash = null;
-    user.resetOtpExpires = null;
-    await user.save();
+    user.passwordHash = await bcrypt.hash(newPassword, 10)
+    user.resetOtpHash = null
+    user.resetOtpExpires = null
+    await user.save()
 
-    return res.status(200).json({ message: "Password updated successfully." });
+    return res.status(200).json({ message: 'Password updated successfully.' })
   } catch (err) {
-    console.error("resetPassword error:", err);
-    return res.status(500).json({ message: "Server error" });
+    console.error('resetPassword error:', err)
+    return res.status(500).json({ message: 'Server error' })
   }
-};
-
+}
 
 exports.createTeam = async (req, res) => {
   try {
-    const { adminId, teamName, focus, members } = req.body;
+    const { adminId, teamName, focus, members } = req.body
 
-    const admin = await Admin.findById(adminId);
+    const admin = await Admin.findById(adminId)
 
     if (!admin) {
-      return res.status(404).json({ message: "Admin not found" });
+      return res.status(404).json({ message: 'Admin not found' })
     }
 
     // Ensure team array exists
     if (!admin.team) {
-      admin.team = [];
+      admin.team = []
     }
 
     admin.team.push({
       teamName,
       focus,
-      members
-    });
+      members,
+    })
 
-    await admin.save();
+    await admin.save()
 
     // Update engineers
     await Engineer.updateMany(
@@ -298,90 +284,75 @@ exports.createTeam = async (req, res) => {
       {
         $set: {
           appointed: true,
-          appointedBy: adminId
-        }
+          appointedBy: adminId,
+        },
       }
-    );
+    )
 
     res.status(200).json({
-      message: "Team created successfully"
-    });
-
+      message: 'Team created successfully',
+    })
   } catch (err) {
-    console.error("createTeam error:", err);
-    res.status(500).json({ message: "Server error" });
+    console.error('createTeam error:', err)
+    res.status(500).json({ message: 'Server error' })
   }
-};
-
-
+}
 
 exports.getEngineers = async (req, res) => {
-
   const engineers = await Engineer.find({
-    appointed: false
-  });
+    appointed: false,
+  })
 
-  res.json(engineers);
-};
+  res.json(engineers)
+}
 
 exports.getTeams = async (req, res) => {
   try {
-
-    const admin = await Admin.findById(req.params.adminId)
-      .populate("team.members");
+    const admin = await Admin.findById(req.params.adminId).populate('team.members')
 
     if (!admin) {
-      return res.status(404).json({ message: "Admin not found" });
+      return res.status(404).json({ message: 'Admin not found' })
     }
 
-    res.json(admin.team);
-
+    res.json(admin.team)
   } catch (err) {
-
-    console.error(err);
-    res.status(500).json({ message: "Server error" });
-
+    console.error(err)
+    res.status(500).json({ message: 'Server error' })
   }
-};
+}
 
 exports.updateTeam = async (req, res) => {
-
-  const { adminId, teamName, members } = req.body;
-  const { teamId } = req.params;
+  const { adminId, teamName, members } = req.body
+  const { teamId } = req.params
 
   try {
-
-    const admin = await Admin.findById(adminId);
+    const admin = await Admin.findById(adminId)
 
     if (!admin) {
-      return res.status(404).json({ message: "Admin not found" });
+      return res.status(404).json({ message: 'Admin not found' })
     }
 
-    const team = admin.team.id(teamId);
+    const team = admin.team.id(teamId)
 
     if (!team) {
-      return res.status(404).json({ message: "Team not found" });
+      return res.status(404).json({ message: 'Team not found' })
     }
 
     // previous members
-    const oldMembers = team.members.map(m => m.toString());
+    const oldMembers = team.members.map((m) => m.toString())
 
     // new members
-    const newMembers = members;
+    const newMembers = members
 
     // detect removed members
-    const removedMembers = oldMembers.filter(
-      id => !newMembers.includes(id)
-    );
+    const removedMembers = oldMembers.filter((id) => !newMembers.includes(id))
 
     // detect added members
-    const addedMembers = newMembers.filter(
-      id => !oldMembers.includes(id)
-    );
+    const addedMembers = newMembers.filter((id) => !oldMembers.includes(id))
 
     // update team
-    team.teamName = teamName;
-    team.members = newMembers;
+    team.teamName = teamName
+    team.members = newMembers
 
     // REMOVE members from team
     if (removedMembers.length > 0) {
@@ -390,10 +361,10 @@ exports.updateTeam = async (req, res) => {
         {
           $set: {
             appointed: false,
-            appointedBy: null
-          }
+            appointedBy: null,
+          },
         }
-      );
+      )
     }
 
     // ADD members to team
@@ -403,92 +374,83 @@ exports.updateTeam = async (req, res) => {
         {
           $set: {
             appointed: true,
-            appointedBy: adminId
-          }
+            appointedBy: adminId,
+          },
         }
-      );
+      )
     }
 
-    await admin.save();
+    await admin.save()
 
-    res.json({ message: "Team updated successfully" });
-
+    res.json({ message: 'Team updated successfully' })
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: err.message });
+    console.error(err)
+    res.status(500).json({ error: err.message })
   }
-
-};
+}
 
 exports.deleteTeam = async (req, res) => {
   try {
-    const { adminId } = req.body;
-    const { teamId } = req.params;
+    const { adminId } = req.body
+    const { teamId } = req.params
 
-    const admin = await Admin.findById(adminId);
+    const admin = await Admin.findById(adminId)
 
     if (!admin) {
-      return res.status(404).json({ message: "Admin not found" });
+      return res.status(404).json({ message: 'Admin not found' })
     }
 
-    const team = admin.team.id(teamId);
+    const team = admin.team.id(teamId)
 
     if (!team) {
-      return res.status(404).json({ message: "Team not found" });
+      return res.status(404).json({ message: 'Team not found' })
     }
 
-    const memberIds = team.members;
+    const memberIds = team.members
 
-    admin.team.pull(teamId);
+    admin.team.pull(teamId)
 
     await Engineer.updateMany(
       { _id: { $in: memberIds } },
       { $set: { appointed: false, appointedBy: null } }
-    );
+    )
 
-    await admin.save();
+    await admin.save()
 
-    res.json({ message: "Team deleted successfully" });
-
+    res.json({ message: 'Team deleted successfully' })
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ message: "Server error" });
+    console.error(err)
+    res.status(500).json({ message: 'Server error' })
   }
-};
-
+}
 
 exports.getEngineerTeam = async (req, res) => {
   try {
-
-    const engineerId = req.params.engineerId;
+    const engineerId = req.params.engineerId
 
     const admin = await Admin.findOne({
-      "team.members": engineerId
-    }).populate("team.members");
+      'team.members': engineerId,
+    }).populate('team.members')
 
     if (!admin) {
-      return res.json(null);
+      return res.json(null)
     }
 
-    const team = admin.team.find(t =>
-      t.members.some(m => m._id.toString() === engineerId)
-    );
+    const team = admin.team.find((t) => t.members.some((m) => m._id.toString() === engineerId))
 
-    res.json(team);
-
+    res.json(team)
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ message: "Server error" });
+    console.error(err)
+    res.status(500).json({ message: 'Server error' })
   }
-};
-
+}
 
 exports.sendReportEmail = async (req, res) => {
   try {
-    const { recipientEmail, recipientName, senderName, pdfBase64 } = req.body;
+    const { recipientEmail, recipientName, senderName, pdfBase64 } = req.body
 
     if (!recipientEmail) {
-      return res.status(400).json({ message: "Recipient email is required." });
+      return res.status(400).json({ message: 'Recipient email is required.' })
     }
 
     const mailOptions = {
@@ -503,25 +465,24 @@ exports.sendReportEmail = async (req, res) => {
           <p style="color: #9ca3af; font-size: 12px;">Please find the PDF report attached.</p>
         </div>
       `,
-    };
+    }
 
     // Attach PDF if provided
     if (pdfBase64) {
       mailOptions.attachments = [
         {
-          filename: "FeatureAnalyticsReport.pdf",
+          filename: 'FeatureAnalyticsReport.pdf',
           content: pdfBase64,
-          encoding: "base64",
-          contentType: "application/pdf",
+          encoding: 'base64',
+          contentType: 'application/pdf',
         },
-      ];
+      ]
     }
 
-    await transporter.sendMail(mailOptions);
-    return res.status(200).json({ message: "Report sent successfully." });
-
+    await transporter.sendMail(mailOptions)
+    return res.status(200).json({ message: 'Report sent successfully.' })
   } catch (err) {
-    console.error("sendReportEmail error:", err);
-    return res.status(500).json({ message: "Server error" });
+    console.error('sendReportEmail error:', err)
+    return res.status(500).json({ message: 'Server error' })
   }
-};
+}

@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 
 const styles = `
   @import url('https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:wght@300;400;500&display=swap');
@@ -524,76 +524,81 @@ const styles = `
     }
     .left { padding: 2rem 2rem; }
   }
-`;
+`
 
 const ROLES = [
   {
-    id: "pm",
-    icon: "🎯",
-    iconClass: "pm",
-    name: "Project Manager",
-    desc: "Create teams, manage backlogs, track analytics, and oversee sprint planning across all your projects.",
+    id: 'pm',
+    icon: '🎯',
+    iconClass: 'pm',
+    name: 'Project Manager',
+    desc: 'Create teams, manage backlogs, track analytics, and oversee sprint planning across all your projects.',
   },
   {
-    id: "tm",
-    icon: "💻",
-    iconClass: "tm",
-    name: "Team Member",
-    desc: "View assigned tasks, update progress, collaborate with teammates, and deliver features efficiently.",
+    id: 'tm',
+    icon: '💻',
+    iconClass: 'tm',
+    name: 'Team Member',
+    desc: 'View assigned tasks, update progress, collaborate with teammates, and deliver features efficiently.',
   },
-];
+]
 
 const SUBROLES = [
   {
-    id: "maintenance_engineer",
-    icon: "🛠️",
-    iconClass: "maintenance",
-    name: "Maintenance Engineer",
-    desc: "Fix issues, and ensure smooth operation of existing features",
+    id: 'maintenance_engineer',
+    icon: '🛠️',
+    iconClass: 'maintenance',
+    name: 'Maintenance Engineer',
+    desc: 'Fix issues, and ensure smooth operation of existing features',
   },
   {
-    id: "requirement_engineer",
-    icon: "📋",
-    iconClass: "requirement",
-    name: "Requirement Engineer",
-    desc: "Gather, analyze, and document the project requirements",
+    id: 'requirement_engineer',
+    icon: '📋',
+    iconClass: 'requirement',
+    name: 'Requirement Engineer',
+    desc: 'Gather, analyze, and document the project requirements',
   },
-];
+]
 
 export default function Homepage() {
-  const navigate = useNavigate();
-  const [selected, setSelected] = useState("pm");
-  const [showModal, setShowModal] = useState(false);
-  const [selectedSubrole, setSelectedSubrole] = useState(null);
+  const navigate = useNavigate()
+  const [selected, setSelected] = useState('pm')
+  const [showModal, setShowModal] = useState(false)
+  const [selectedSubrole, setSelectedSubrole] = useState(null)
 
   const handleContinue = () => {
-    if (selected === "tm") {
-      setShowModal(true);
+    if (selected === 'tm') {
+      setShowModal(true)
     } else {
-      navigate("/signup", { state: { role: selected } });
+      navigate('/signup', { state: { role: selected } })
     }
-  };
+  }
 
   const handleConfirm = () => {
-    navigate("/signup", { state: { role: "tm", subrole: selectedSubrole } });
-  };
+    navigate('/signup', { state: { role: 'tm', subrole: selectedSubrole } })
+  }
 
   const handleOverlayClick = (e) => {
-    if (e.target === e.currentTarget) setShowModal(false);
-  };
+    if (e.target === e.currentTarget) setShowModal(false)
+  }
 
   return (
     <>
       <style>{styles}</style>
       <div className="page">
-
         {/* ── LEFT ── */}
         <div className="left">
           <div className="logo">
             <div className="logo-icon">
               <svg viewBox="0 0 22 22" fill="none">
-                <rect x="2" y="2" width="18" height="18" rx="4" fill="white" fillOpacity="0.9"/>
-                <path d="M6.5 11l3 3L15.5 7.5" stroke="#6c5ce7" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/>
+                <rect x="2" y="2" width="18" height="18" rx="4" fill="white" fillOpacity="0.9" />
+                <path
+                  d="M6.5 11l3 3L15.5 7.5"
+                  stroke="#6c5ce7"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
               </svg>
             </div>
             <span className="logo-name">Priorify</span>
@@ -605,35 +610,59 @@ export default function Homepage() {
               <span className="badge-text">Project Management Reimagined</span>
             </div>
             <h1 className="hero-title">
-              Work smarter,<br />
+              Work smarter,
+              <br />
               ship <span className="accent">faster</span> together.
             </h1>
             <p className="hero-desc">
-              Priorify brings your team's tasks, sprints, and feedback into one unified workspace — so nothing falls through the cracks.
+              Priorify brings your team's tasks, sprints, and feedback into one unified workspace —
+              so nothing falls through the cracks.
             </p>
             <div className="trust-badges">
               <div className="trust-item">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
                 </svg>
                 SOC 2 Compliant
               </div>
               <div className="trust-item">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                  <circle cx="9" cy="7" r="4" />
+                  <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75" />
                 </svg>
                 10,000+ teams
               </div>
               <div className="trust-item">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
                 </svg>
                 Free to start
               </div>
             </div>
           </div>
-
-        
         </div>
 
         {/* ── RIGHT ── */}
@@ -644,7 +673,7 @@ export default function Homepage() {
             {ROLES.map((role) => (
               <div
                 key={role.id}
-                className={`role-card${selected === role.id ? " selected" : ""}`}
+                className={`role-card${selected === role.id ? ' selected' : ''}`}
                 onClick={() => setSelected(role.id)}
               >
                 <div className={`role-icon ${role.iconClass}`}>{role.icon}</div>
@@ -654,7 +683,13 @@ export default function Homepage() {
                 </div>
                 <div className="role-check">
                   <svg viewBox="0 0 13 13" fill="none">
-                    <path d="M2 6.5l3 3 6-6" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
+                    <path
+                      d="M2 6.5l3 3 6-6"
+                      stroke="#fff"
+                      strokeWidth="1.8"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
                   </svg>
                 </div>
               </div>
@@ -663,8 +698,15 @@ export default function Homepage() {
 
           <button className="btn-continue" onClick={handleContinue} disabled={!selected}>
             Continue
-            <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M3 9h12M10 4l5 5-5 5"/>
+            <svg
+              viewBox="0 0 18 18"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M3 9h12M10 4l5 5-5 5" />
             </svg>
           </button>
 
@@ -679,16 +721,28 @@ export default function Homepage() {
         <div className="modal-overlay" onClick={handleOverlayClick}>
           <div className="modal">
             <button className="modal-close" onClick={() => setShowModal(false)}>
-              <svg viewBox="0 0 15 15" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round">
-                <path d="M2 2l11 11M13 2L2 13"/>
+              <svg
+                viewBox="0 0 15 15"
+                fill="none"
+                stroke="#fff"
+                strokeWidth="2"
+                strokeLinecap="round"
+              >
+                <path d="M2 2l11 11M13 2L2 13" />
               </svg>
             </button>
 
             <div className="modal-logo">
               <div className="modal-logo-icon">
                 <svg viewBox="0 0 22 22" fill="none">
-                  <rect x="2" y="2" width="18" height="18" rx="4" fill="white" fillOpacity="0.9"/>
-                  <path d="M6.5 11l3 3L15.5 7.5" stroke="#6c5ce7" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/>
+                  <rect x="2" y="2" width="18" height="18" rx="4" fill="white" fillOpacity="0.9" />
+                  <path
+                    d="M6.5 11l3 3L15.5 7.5"
+                    stroke="#6c5ce7"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
                 </svg>
               </div>
               <span className="modal-logo-name">Priorify</span>
@@ -703,12 +757,18 @@ export default function Homepage() {
               {SUBROLES.map((sr) => (
                 <div
                   key={sr.id}
-                  className={`subrole-card${selectedSubrole === sr.id ? " selected" : ""}`}
+                  className={`subrole-card${selectedSubrole === sr.id ? ' selected' : ''}`}
                   onClick={() => setSelectedSubrole(sr.id)}
                 >
                   <div className="subrole-card-check">
                     <svg viewBox="0 0 11 11" fill="none">
-                      <path d="M1.5 5.5l2.5 2.5 5-5" stroke="#fff" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/>
+                      <path
+                        d="M1.5 5.5l2.5 2.5 5-5"
+                        stroke="#fff"
+                        strokeWidth="1.7"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
                     </svg>
                   </div>
                   <div className={`subrole-icon ${sr.iconClass}`}>{sr.icon}</div>
@@ -720,13 +780,20 @@ export default function Homepage() {
 
             <button className="btn-confirm" onClick={handleConfirm} disabled={!selectedSubrole}>
               Confirm & Continue
-              <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M3 9h12M10 4l5 5-5 5"/>
+              <svg
+                viewBox="0 0 18 18"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M3 9h12M10 4l5 5-5 5" />
               </svg>
             </button>
           </div>
         </div>
       )}
     </>
-  );
+  )
 }

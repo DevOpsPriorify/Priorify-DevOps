@@ -1,17 +1,15 @@
-import React, { useState, useEffect, useRef } from "react";
-import hamburger from "../assets/hamburger.png";
-import logo from "../assets/logo.png";
-import { useNavigate } from "react-router-dom";
-
-
+import React, { useState, useEffect, useRef } from 'react'
+import hamburger from '../assets/hamburger.png'
+import logo from '../assets/logo.png'
+import { useNavigate } from 'react-router-dom'
 
 const roleStyle = {
-  PM: { bg: "#ede9fe", color: "#7c3aed" },
-  Dev: { bg: "#dbeafe", color: "#1d4ed8" },
-  Tester: { bg: "#dcfce7", color: "#15803d" },
-  maintenance_engineer: { bg: "#fef3c7", color: "#b45309" },
-  requirement_engineer: { bg: "#ede9fe", color: "#7c3aed" },
-};
+  PM: { bg: '#ede9fe', color: '#7c3aed' },
+  Dev: { bg: '#dbeafe', color: '#1d4ed8' },
+  Tester: { bg: '#dcfce7', color: '#15803d' },
+  maintenance_engineer: { bg: '#fef3c7', color: '#b45309' },
+  requirement_engineer: { bg: '#ede9fe', color: '#7c3aed' },
+}
 
 function Avatar({ initials, color, size = 36 }) {
   return (
@@ -19,25 +17,25 @@ function Avatar({ initials, color, size = 36 }) {
       style={{
         width: size,
         height: size,
-        borderRadius: "50%",
+        borderRadius: '50%',
         backgroundColor: color,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        color: "#fff",
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        color: '#fff',
         fontWeight: 700,
         fontSize: size * 0.35,
         flexShrink: 0,
-        border: "2px solid #fff",
+        border: '2px solid #fff',
       }}
     >
       {initials}
     </div>
-  );
+  )
 }
 
 function RoleBadge({ role }) {
-  const s = roleStyle[role] || { bg: "#f3f4f6", color: "#374151" };
+  const s = roleStyle[role] || { bg: '#f3f4f6', color: '#374151' }
   return (
     <span
       style={{
@@ -45,29 +43,29 @@ function RoleBadge({ role }) {
         color: s.color,
         fontSize: 11,
         fontWeight: 600,
-        padding: "2px 8px",
+        padding: '2px 8px',
         borderRadius: 4,
-        whiteSpace: "nowrap",
+        whiteSpace: 'nowrap',
       }}
     >
       {role}
     </span>
-  );
+  )
 }
 
 function TeamCard({ team, onManage, onDelete }) {
   return (
     <div className="tm-card">
-      <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
         <div
           style={{
             width: 42,
             height: 42,
             borderRadius: 10,
-            background: "#fef3c7",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
+            background: '#fef3c7',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
             fontSize: 22,
             flexShrink: 0,
           }}
@@ -79,21 +77,21 @@ function TeamCard({ team, onManage, onDelete }) {
             style={{
               fontWeight: 700,
               fontSize: 16,
-              color: "#111827",
-              overflow: "hidden",
-              textOverflow: "ellipsis",
-              whiteSpace: "nowrap",
+              color: '#111827',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              whiteSpace: 'nowrap',
             }}
           >
             {team.name}
           </div>
-          <div style={{ fontSize: 12, color: "#9ca3af" }}>
+          <div style={{ fontSize: 12, color: '#9ca3af' }}>
             {team.memberCount} members · {team.focus}
           </div>
         </div>
       </div>
 
-      <div style={{ display: "flex" }}>
+      <div style={{ display: 'flex' }}>
         {team.members.slice(0, 3).map((m, i) => (
           <div key={i} style={{ marginLeft: i > 0 ? -8 : 0 }}>
             <Avatar initials={m.initials} color={m.color} size={36} />
@@ -104,15 +102,15 @@ function TeamCard({ team, onManage, onDelete }) {
             style={{
               width: 34,
               height: 34,
-              borderRadius: "50%",
-              background: "#6366f1",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              color: "#fff",
+              borderRadius: '50%',
+              background: '#6366f1',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              color: '#fff',
               fontWeight: 700,
               fontSize: 12,
-              border: "2px solid #fff",
+              border: '2px solid #fff',
               marginLeft: -8,
             }}
           >
@@ -121,19 +119,19 @@ function TeamCard({ team, onManage, onDelete }) {
         )}
       </div>
 
-      <div style={{ display: "flex", flexDirection: "column", gap: 8, flex: 1 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8, flex: 1 }}>
         {team.members.map((m, i) => (
-          <div key={i} style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <Avatar initials={m.initials} color={m.color} size={36} />
             <span
               style={{
                 flex: 1,
                 fontSize: 14,
-                color: "#374151",
+                color: '#374151',
                 fontWeight: 500,
-                overflow: "hidden",
-                textOverflow: "ellipsis",
-                whiteSpace: "nowrap",
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                whiteSpace: 'nowrap',
               }}
             >
               {m.name}
@@ -142,29 +140,35 @@ function TeamCard({ team, onManage, onDelete }) {
           </div>
         ))}
         {team.extraCount && (
-          <div style={{ fontSize: 12, color: "#9ca3af", paddingLeft: 4 }}>
+          <div style={{ fontSize: 12, color: '#9ca3af', paddingLeft: 4 }}>
             +{team.extraCount} more members
           </div>
         )}
       </div>
 
-      <div style={{ display: "flex", gap: 10 }}>
+      <div style={{ display: 'flex', gap: 10 }}>
         <button
           onClick={() => onDelete(team)}
           style={{
             flex: 1,
-            padding: "9px 0",
+            padding: '9px 0',
             borderRadius: 8,
-            border: "1.5px solid #fecaca",
-            background: "#fef2f2",
-            color: "#ef4444",
+            border: '1.5px solid #fecaca',
+            background: '#fef2f2',
+            color: '#ef4444',
             fontWeight: 600,
             fontSize: 13,
-            cursor: "pointer",
-            transition: "background 0.15s, border-color 0.15s",
+            cursor: 'pointer',
+            transition: 'background 0.15s, border-color 0.15s',
           }}
-          onMouseEnter={e => { e.currentTarget.style.background = "#fee2e2"; e.currentTarget.style.borderColor = "#fca5a5"; }}
-          onMouseLeave={e => { e.currentTarget.style.background = "#fef2f2"; e.currentTarget.style.borderColor = "#fecaca"; }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.background = '#fee2e2'
+            e.currentTarget.style.borderColor = '#fca5a5'
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.background = '#fef2f2'
+            e.currentTarget.style.borderColor = '#fecaca'
+          }}
         >
           🗑 Delete
         </button>
@@ -172,105 +176,125 @@ function TeamCard({ team, onManage, onDelete }) {
           onClick={() => onManage(team)}
           style={{
             flex: 1,
-            padding: "9px 0",
+            padding: '9px 0',
             borderRadius: 8,
-            border: "none",
-            background: "#6366f1",
-            color: "#fff",
+            border: 'none',
+            background: '#6366f1',
+            color: '#fff',
             fontWeight: 600,
             fontSize: 13,
-            cursor: "pointer",
-            transition: "background 0.15s",
+            cursor: 'pointer',
+            transition: 'background 0.15s',
           }}
-          onMouseEnter={e => e.currentTarget.style.background = "#4f46e5"}
-          onMouseLeave={e => e.currentTarget.style.background = "#6366f1"}
+          onMouseEnter={(e) => (e.currentTarget.style.background = '#4f46e5')}
+          onMouseLeave={(e) => (e.currentTarget.style.background = '#6366f1')}
         >
           Manage
         </button>
       </div>
     </div>
-  );
+  )
 }
-const today = new Date();
+const today = new Date()
 
-const formattedDate = today.toLocaleDateString("en-GB", {
-  day: "numeric",
-  month: "long",
-  year: "numeric",
-});
+const formattedDate = today.toLocaleDateString('en-GB', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+})
 function DeleteConfirmModal({ team, onClose, onDeleted }) {
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(false)
 
   const handleDelete = async () => {
-    setLoading(true);
+    setLoading(true)
     try {
-      const storedUser = JSON.parse(localStorage.getItem("loggedInUser"));
+      const storedUser = JSON.parse(localStorage.getItem('loggedInUser'))
       const res = await fetch(`/api/admin/delete-team/${team.id}`, {
-        method: "DELETE",
-        headers: { "Content-Type": "application/json" },
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ adminId: storedUser.id }),
-      });
-      if (res.ok) onDeleted();
+      })
+      if (res.ok) onDeleted()
     } catch (err) {
-      console.error(err);
+      console.error(err)
     } finally {
-      setLoading(false);
+      setLoading(false)
     }
-  };
+  }
 
   return (
     <div
       style={{
-        position: "fixed", inset: 0,
-        background: "rgba(15,23,42,0.5)",
-        backdropFilter: "blur(4px)",
-        display: "flex", alignItems: "center", justifyContent: "center",
+        position: 'fixed',
+        inset: 0,
+        background: 'rgba(15,23,42,0.5)',
+        backdropFilter: 'blur(4px)',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
         zIndex: 2300,
       }}
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
       <div
         style={{
-          background: "#fff", borderRadius: 20, padding: 36,
-          width: 420, maxWidth: "92vw",
-          boxShadow: "0 24px 64px rgba(0,0,0,0.15)",
-          fontFamily: "system-ui, sans-serif",
-          textAlign: "center",
+          background: '#fff',
+          borderRadius: 20,
+          padding: 36,
+          width: 420,
+          maxWidth: '92vw',
+          boxShadow: '0 24px 64px rgba(0,0,0,0.15)',
+          fontFamily: 'system-ui, sans-serif',
+          textAlign: 'center',
         }}
       >
         {/* Icon */}
-        <div style={{
-          width: 64, height: 64, borderRadius: "50%",
-          background: "#fef2f2", display: "flex", alignItems: "center",
-          justifyContent: "center", fontSize: 28, margin: "0 auto 20px",
-        }}>
+        <div
+          style={{
+            width: 64,
+            height: 64,
+            borderRadius: '50%',
+            background: '#fef2f2',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            fontSize: 28,
+            margin: '0 auto 20px',
+          }}
+        >
           🗑
         </div>
 
-        <h2 style={{ margin: "0 0 8px", fontSize: 20, fontWeight: 700, color: "#111827" }}>
+        <h2 style={{ margin: '0 0 8px', fontSize: 20, fontWeight: 700, color: '#111827' }}>
           Delete Team?
         </h2>
-        <p style={{ margin: "0 0 8px", fontSize: 14, color: "#6b7280", lineHeight: 1.5 }}>
-          You're about to delete{" "}
-          <span style={{ fontWeight: 700, color: "#111827" }}>"{team.name}"</span>.
+        <p style={{ margin: '0 0 8px', fontSize: 14, color: '#6b7280', lineHeight: 1.5 }}>
+          You're about to delete{' '}
+          <span style={{ fontWeight: 700, color: '#111827' }}>"{team.name}"</span>.
         </p>
-        <p style={{ margin: "0 0 28px", fontSize: 13, color: "#9ca3af", lineHeight: 1.5 }}>
-          All {team.memberCount} member{team.memberCount !== 1 ? "s" : ""} will be unassigned.
-          This action cannot be undone.
+        <p style={{ margin: '0 0 28px', fontSize: 13, color: '#9ca3af', lineHeight: 1.5 }}>
+          All {team.memberCount} member{team.memberCount !== 1 ? 's' : ''} will be unassigned. This
+          action cannot be undone.
         </p>
 
-        <div style={{ display: "flex", gap: 12 }}>
+        <div style={{ display: 'flex', gap: 12 }}>
           <button
             onClick={onClose}
             style={{
-              flex: 1, padding: "11px 0", borderRadius: 10,
-              border: "1.5px solid #e5e7eb", background: "#fff",
-              color: "#374151", fontWeight: 600, fontSize: 14,
-              cursor: "pointer", fontFamily: "system-ui, sans-serif",
-              transition: "background 0.15s",
+              flex: 1,
+              padding: '11px 0',
+              borderRadius: 10,
+              border: '1.5px solid #e5e7eb',
+              background: '#fff',
+              color: '#374151',
+              fontWeight: 600,
+              fontSize: 14,
+              cursor: 'pointer',
+              fontFamily: 'system-ui, sans-serif',
+              transition: 'background 0.15s',
             }}
-            onMouseEnter={e => e.currentTarget.style.background = "#f9fafb"}
-            onMouseLeave={e => e.currentTarget.style.background = "#fff"}
+            onMouseEnter={(e) => (e.currentTarget.style.background = '#f9fafb')}
+            onMouseLeave={(e) => (e.currentTarget.style.background = '#fff')}
           >
             Cancel
           </button>
@@ -278,75 +302,80 @@ function DeleteConfirmModal({ team, onClose, onDeleted }) {
             onClick={handleDelete}
             disabled={loading}
             style={{
-              flex: 1, padding: "11px 0", borderRadius: 10,
-              border: "none",
-              background: loading ? "#fca5a5" : "#ef4444",
-              color: "#fff", fontWeight: 700, fontSize: 14,
-              cursor: loading ? "not-allowed" : "pointer",
-              fontFamily: "system-ui, sans-serif",
-              transition: "background 0.15s",
+              flex: 1,
+              padding: '11px 0',
+              borderRadius: 10,
+              border: 'none',
+              background: loading ? '#fca5a5' : '#ef4444',
+              color: '#fff',
+              fontWeight: 700,
+              fontSize: 14,
+              cursor: loading ? 'not-allowed' : 'pointer',
+              fontFamily: 'system-ui, sans-serif',
+              transition: 'background 0.15s',
             }}
-            onMouseEnter={e => { if (!loading) e.currentTarget.style.background = "#dc2626"; }}
-            onMouseLeave={e => { if (!loading) e.currentTarget.style.background = "#ef4444"; }}
+            onMouseEnter={(e) => {
+              if (!loading) e.currentTarget.style.background = '#dc2626'
+            }}
+            onMouseLeave={(e) => {
+              if (!loading) e.currentTarget.style.background = '#ef4444'
+            }}
           >
-            {loading ? "Deleting…" : "Yes, Delete"}
+            {loading ? 'Deleting…' : 'Yes, Delete'}
           </button>
         </div>
       </div>
     </div>
-  );
+  )
 }
 
 function CreateTeamModal({ onClose, onCreated }) {
-  const [teamName, setTeamName] = useState("");
-  const [focus, setFocus] = useState("");
-  const [search, setSearch] = useState("");
-  const [selected, setSelected] = useState([]);
-  const [members, setMembers] = useState([]);
+  const [teamName, setTeamName] = useState('')
+  const [focus, setFocus] = useState('')
+  const [search, setSearch] = useState('')
+  const [selected, setSelected] = useState([])
+  const [members, setMembers] = useState([])
 
   useEffect(() => {
-    fetch("/api/admin/engineers")
-      .then(res => res.json())
-      .then(data => setMembers(data));
-  }, []);
+    fetch('/api/admin/engineers')
+      .then((res) => res.json())
+      .then((data) => setMembers(data))
+  }, [])
 
-  const filtered = members.filter(
-    (m) =>
-      `${m.firstName} ${m.lastName}`.toLowerCase().includes(search.toLowerCase())
-  );
+  const filtered = members.filter((m) =>
+    `${m.firstName} ${m.lastName}`.toLowerCase().includes(search.toLowerCase())
+  )
 
   const toggle = (id) =>
-    setSelected(prev =>
-      prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]
-    );
+    setSelected((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]))
 
   const handleCreate = async () => {
-    if (!teamName.trim()) return;
-    const storedUser = JSON.parse(localStorage.getItem("loggedInUser"));
-    const res = await fetch("/api/admin/create-team", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
+    if (!teamName.trim()) return
+    const storedUser = JSON.parse(localStorage.getItem('loggedInUser'))
+    const res = await fetch('/api/admin/create-team', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         adminId: storedUser.id,
         teamName,
         focus,
-        members: selected
-      })
-    });
+        members: selected,
+      }),
+    })
     if (res.ok) {
-      onCreated({ teamName, focus, selectedMembers: selected });
+      onCreated({ teamName, focus, selectedMembers: selected })
     }
-  };
+  }
 
   return (
     <div
       style={{
-        position: "fixed",
+        position: 'fixed',
         inset: 0,
-        background: "rgba(0,0,0,0.45)",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
+        background: 'rgba(0,0,0,0.45)',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
         zIndex: 2200,
       }}
       onClick={(e) => e.target === e.currentTarget && onClose()}
@@ -354,24 +383,32 @@ function CreateTeamModal({ onClose, onCreated }) {
       <div
         className="tm-modal"
         style={{
-          background: "#fff",
+          background: '#fff',
           borderRadius: 20,
           padding: 36,
           width: 500,
-          maxWidth: "95vw",
-          maxHeight: "90vh",
-          overflowY: "auto",
-          boxShadow: "0 20px 60px rgba(0,0,0,0.18)",
+          maxWidth: '95vw',
+          maxHeight: '90vh',
+          overflowY: 'auto',
+          boxShadow: '0 20px 60px rgba(0,0,0,0.18)',
         }}
       >
-        <h2 style={{ margin: "0 0 6px", fontSize: 22, fontWeight: 700, color: "#111827" }}>
+        <h2 style={{ margin: '0 0 6px', fontSize: 22, fontWeight: 700, color: '#111827' }}>
           Create New Team
         </h2>
-        <p style={{ margin: "0 0 24px", color: "#6b7280", fontSize: 14 }}>
+        <p style={{ margin: '0 0 24px', color: '#6b7280', fontSize: 14 }}>
           Set up a team and assign members from your project
         </p>
 
-        <label style={{ display: "block", marginBottom: 6, fontWeight: 600, fontSize: 14, color: "#374151" }}>
+        <label
+          style={{
+            display: 'block',
+            marginBottom: 6,
+            fontWeight: 600,
+            fontSize: 14,
+            color: '#374151',
+          }}
+        >
           Team Name
         </label>
         <input
@@ -382,7 +419,15 @@ function CreateTeamModal({ onClose, onCreated }) {
           style={{ marginBottom: 18 }}
         />
 
-        <label style={{ display: "block", marginBottom: 6, fontWeight: 600, fontSize: 14, color: "#374151" }}>
+        <label
+          style={{
+            display: 'block',
+            marginBottom: 6,
+            fontWeight: 600,
+            fontSize: 14,
+            color: '#374151',
+          }}
+        >
           Team Focus / Description
         </label>
         <input
@@ -393,9 +438,20 @@ function CreateTeamModal({ onClose, onCreated }) {
           style={{ marginBottom: 20 }}
         />
 
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 6 }}>
-          <label style={{ fontWeight: 600, fontSize: 14, color: "#374151" }}>Select Team Members</label>
-          <span style={{ fontSize: 12, color: "#9ca3af" }}>Selected: {selected.length} members</span>
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'baseline',
+            marginBottom: 6,
+          }}
+        >
+          <label style={{ fontWeight: 600, fontSize: 14, color: '#374151' }}>
+            Select Team Members
+          </label>
+          <span style={{ fontSize: 12, color: '#9ca3af' }}>
+            Selected: {selected.length} members
+          </span>
         </div>
 
         <div className="tm-modal-search">
@@ -412,8 +468,8 @@ function CreateTeamModal({ onClose, onCreated }) {
           {filtered.map((m, i) => (
             <label
               key={i}
-              className={`tm-modal-member-row${selected.includes(m._id) ? " selected" : ""}`}
-              style={{ borderBottom: i < filtered.length - 1 ? "1px solid #f3f4f6" : "none" }}
+              className={`tm-modal-member-row${selected.includes(m._id) ? ' selected' : ''}`}
+              style={{ borderBottom: i < filtered.length - 1 ? '1px solid #f3f4f6' : 'none' }}
             >
               <input
                 type="checkbox"
@@ -423,20 +479,28 @@ function CreateTeamModal({ onClose, onCreated }) {
               />
               <Avatar initials={m.firstName[0] + m.lastName[0]} color="#6366f1" size={36} />
               <div style={{ flex: 1 }}>
-                <div className="tm-modal-member-name">{m.firstName} {m.lastName}</div>
+                <div className="tm-modal-member-name">
+                  {m.firstName} {m.lastName}
+                </div>
                 <div className="tm-modal-member-sub">{m.role}</div>
               </div>
             </label>
           ))}
         </div>
 
-        <div style={{ display: "flex", gap: 12 }}>
+        <div style={{ display: 'flex', gap: 12 }}>
           <button
             onClick={onClose}
             style={{
-              flex: 1, padding: "11px 0", borderRadius: 9,
-              border: "1.5px solid #e5e7eb", background: "#fff",
-              color: "#374151", fontWeight: 600, fontSize: 14, cursor: "pointer",
+              flex: 1,
+              padding: '11px 0',
+              borderRadius: 9,
+              border: '1.5px solid #e5e7eb',
+              background: '#fff',
+              color: '#374151',
+              fontWeight: 600,
+              fontSize: 14,
+              cursor: 'pointer',
             }}
           >
             Cancel
@@ -444,10 +508,15 @@ function CreateTeamModal({ onClose, onCreated }) {
           <button
             onClick={handleCreate}
             style={{
-              flex: 2, padding: "11px 0", borderRadius: 9, border: "none",
-              background: teamName.trim() ? "#6366f1" : "#a5b4fc",
-              color: "#fff", fontWeight: 700, fontSize: 14,
-              cursor: teamName.trim() ? "pointer" : "not-allowed",
+              flex: 2,
+              padding: '11px 0',
+              borderRadius: 9,
+              border: 'none',
+              background: teamName.trim() ? '#6366f1' : '#a5b4fc',
+              color: '#fff',
+              fontWeight: 700,
+              fontSize: 14,
+              cursor: teamName.trim() ? 'pointer' : 'not-allowed',
             }}
           >
             ✓ Create Team
@@ -455,86 +524,99 @@ function CreateTeamModal({ onClose, onCreated }) {
         </div>
       </div>
     </div>
-  );
+  )
 }
 
 function ManageTeamModal({ team, onClose, onUpdated }) {
-  const [teamName, setTeamName] = useState(team.name);
-  const [search, setSearch] = useState("");
-  const [allMembers, setAllMembers] = useState([]);
-  const [selected, setSelected] = useState(
-    team.members.map(m => m._id || m.id)
-  );
+  const [teamName, setTeamName] = useState(team.name)
+  const [search, setSearch] = useState('')
+  const [allMembers, setAllMembers] = useState([])
+  const [selected, setSelected] = useState(team.members.map((m) => m._id || m.id))
 
   useEffect(() => {
-    fetch("/api/admin/engineers")
-      .then(res => res.json())
-      .then(data => setAllMembers(data));
-  }, []);
+    fetch('/api/admin/engineers')
+      .then((res) => res.json())
+      .then((data) => setAllMembers(data))
+  }, [])
 
-  const storedUser = JSON.parse(localStorage.getItem("loggedInUser"));
+  const storedUser = JSON.parse(localStorage.getItem('loggedInUser'))
 
-  const handleRemove = (id) => setSelected(prev => prev.filter(x => x !== id));
-  const handleAdd = (id) => setSelected(prev => [...prev, id]);
+  const handleRemove = (id) => setSelected((prev) => prev.filter((x) => x !== id))
+  const handleAdd = (id) => setSelected((prev) => [...prev, id])
 
-  const filtered = allMembers.filter(m =>
+  const filtered = allMembers.filter((m) =>
     `${m.firstName} ${m.lastName}`.toLowerCase().includes(search.toLowerCase())
-  );
-  const availableEngineers = filtered.filter(eng => !selected.includes(eng._id));
+  )
+  const availableEngineers = filtered.filter((eng) => !selected.includes(eng._id))
 
   const handleSave = async () => {
     const res = await fetch(`/api/admin/update-team/${team.id}`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ adminId: storedUser.id, teamName, members: selected })
-    });
-    if (res.ok) onUpdated();
-  };
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ adminId: storedUser.id, teamName, members: selected }),
+    })
+    if (res.ok) onUpdated()
+  }
 
   return (
     <div
       style={{
-        position: "fixed",
+        position: 'fixed',
         inset: 0,
-        background: "rgba(15,23,42,0.5)",
-        backdropFilter: "blur(4px)",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
+        background: 'rgba(15,23,42,0.5)',
+        backdropFilter: 'blur(4px)',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
         zIndex: 2200,
       }}
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
       <div
         style={{
-          background: "#ffffff",
+          background: '#ffffff',
           borderRadius: 20,
           padding: 32,
           width: 520,
-          maxWidth: "95vw",
-          maxHeight: "90vh",
-          overflowY: "auto",
-          boxShadow: "0 24px 64px rgba(0,0,0,0.15)",
-          fontFamily: "system-ui, sans-serif",
-          color: "#111827",
+          maxWidth: '95vw',
+          maxHeight: '90vh',
+          overflowY: 'auto',
+          boxShadow: '0 24px 64px rgba(0,0,0,0.15)',
+          fontFamily: 'system-ui, sans-serif',
+          color: '#111827',
         }}
       >
         {/* Header */}
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 6 }}>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            marginBottom: 6,
+          }}
+        >
           <div>
-            <h2 style={{ margin: 0, fontSize: 22, fontWeight: 700, color: "#111827" }}>
+            <h2 style={{ margin: 0, fontSize: 22, fontWeight: 700, color: '#111827' }}>
               Edit Team
             </h2>
-            <p style={{ margin: "4px 0 0", fontSize: 13, color: "#9ca3af" }}>
+            <p style={{ margin: '4px 0 0', fontSize: 13, color: '#9ca3af' }}>
               Update team name and members
             </p>
           </div>
           <button
             onClick={onClose}
             style={{
-              width: 36, height: 36, borderRadius: "50%", border: "none",
-              background: "#f3f4f6", color: "#6b7280", fontSize: 18,
-              cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center",
+              width: 36,
+              height: 36,
+              borderRadius: '50%',
+              border: 'none',
+              background: '#f3f4f6',
+              color: '#6b7280',
+              fontSize: 18,
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
               flexShrink: 0,
             }}
           >
@@ -542,147 +624,199 @@ function ManageTeamModal({ team, onClose, onUpdated }) {
           </button>
         </div>
 
-        <hr style={{ border: "none", borderTop: "1px solid #f3f4f6", margin: "16px 0" }} />
+        <hr style={{ border: 'none', borderTop: '1px solid #f3f4f6', margin: '16px 0' }} />
 
         {/* Team Name Input */}
-        <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "#374151", marginBottom: 6 }}>
+        <label
+          style={{
+            display: 'block',
+            fontSize: 13,
+            fontWeight: 600,
+            color: '#374151',
+            marginBottom: 6,
+          }}
+        >
           Team Name
         </label>
         <input
           value={teamName}
           onChange={(e) => setTeamName(e.target.value)}
           style={{
-            display: "block",
-            width: "100%",
-            padding: "10px 14px",
+            display: 'block',
+            width: '100%',
+            padding: '10px 14px',
             borderRadius: 10,
-            border: "1.5px solid #e5e7eb",
+            border: '1.5px solid #e5e7eb',
             fontSize: 14,
-            color: "#111827",
-            background: "#fff",
-            outline: "none",
-            boxSizing: "border-box",
+            color: '#111827',
+            background: '#fff',
+            outline: 'none',
+            boxSizing: 'border-box',
             marginBottom: 20,
-            fontFamily: "system-ui, sans-serif",
+            fontFamily: 'system-ui, sans-serif',
           }}
-          onFocus={e => e.target.style.borderColor = "#6366f1"}
-          onBlur={e => e.target.style.borderColor = "#e5e7eb"}
+          onFocus={(e) => (e.target.style.borderColor = '#6366f1')}
+          onBlur={(e) => (e.target.style.borderColor = '#e5e7eb')}
         />
 
         {/* Current Members */}
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
-          <span style={{ fontSize: 13, fontWeight: 600, color: "#374151" }}>Team Members</span>
-          <span style={{
-            background: "#ede9fe", color: "#7c3aed",
-            fontSize: 11, fontWeight: 700, padding: "2px 8px", borderRadius: 20
-          }}>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            marginBottom: 10,
+          }}
+        >
+          <span style={{ fontSize: 13, fontWeight: 600, color: '#374151' }}>Team Members</span>
+          <span
+            style={{
+              background: '#ede9fe',
+              color: '#7c3aed',
+              fontSize: 11,
+              fontWeight: 700,
+              padding: '2px 8px',
+              borderRadius: 20,
+            }}
+          >
             {selected.length} members
           </span>
         </div>
 
-        <div style={{
-          border: "1.5px solid #e5e7eb",
-          borderRadius: 12,
-          overflow: "hidden",
-          marginBottom: 20,
-          maxHeight: 200,
-          overflowY: "auto",
-        }}>
+        <div
+          style={{
+            border: '1.5px solid #e5e7eb',
+            borderRadius: 12,
+            overflow: 'hidden',
+            marginBottom: 20,
+            maxHeight: 200,
+            overflowY: 'auto',
+          }}
+        >
           {selected.length === 0 ? (
-            <div style={{ padding: "20px", textAlign: "center", color: "#9ca3af", fontSize: 13 }}>
+            <div style={{ padding: '20px', textAlign: 'center', color: '#9ca3af', fontSize: 13 }}>
               No members yet. Add some below.
             </div>
           ) : (
             selected.map((id, idx) => {
               const member =
-                team.members.find(m => m.id === id) ||
-                allMembers.find(m => m._id === id);
-              if (!member) return null;
-              const name = member.name || `${member.firstName} ${member.lastName}`;
-              const initials = member.initials || (member.firstName[0] + (member.lastName || "")[0]);
+                team.members.find((m) => m.id === id) || allMembers.find((m) => m._id === id)
+              if (!member) return null
+              const name = member.name || `${member.firstName} ${member.lastName}`
+              const initials = member.initials || member.firstName[0] + (member.lastName || '')[0]
               return (
                 <div
                   key={id}
                   style={{
-                    display: "flex",
-                    alignItems: "center",
+                    display: 'flex',
+                    alignItems: 'center',
                     gap: 12,
-                    padding: "10px 14px",
-                    borderBottom: idx < selected.length - 1 ? "1px solid #f9fafb" : "none",
-                    background: "#fff",
-                    transition: "background 0.15s",
+                    padding: '10px 14px',
+                    borderBottom: idx < selected.length - 1 ? '1px solid #f9fafb' : 'none',
+                    background: '#fff',
+                    transition: 'background 0.15s',
                   }}
-                  onMouseEnter={e => e.currentTarget.style.background = "#f9fafb"}
-                  onMouseLeave={e => e.currentTarget.style.background = "#fff"}
+                  onMouseEnter={(e) => (e.currentTarget.style.background = '#f9fafb')}
+                  onMouseLeave={(e) => (e.currentTarget.style.background = '#fff')}
                 >
                   <Avatar initials={initials} color="#6366f1" size={36} />
-                  <span style={{ flex: 1, fontSize: 14, fontWeight: 500, color: "#111827" }}>
+                  <span style={{ flex: 1, fontSize: 14, fontWeight: 500, color: '#111827' }}>
                     {name}
                   </span>
                   <button
                     onClick={() => handleRemove(id)}
                     title="Remove member"
                     style={{
-                      width: 30, height: 30, borderRadius: 8, border: "none",
-                      background: "#fef2f2", color: "#ef4444",
-                      fontSize: 14, cursor: "pointer",
-                      display: "flex", alignItems: "center", justifyContent: "center",
-                      transition: "background 0.15s",
+                      width: 30,
+                      height: 30,
+                      borderRadius: 8,
+                      border: 'none',
+                      background: '#fef2f2',
+                      color: '#ef4444',
+                      fontSize: 14,
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      transition: 'background 0.15s',
                     }}
-                    onMouseEnter={e => e.currentTarget.style.background = "#fee2e2"}
-                    onMouseLeave={e => e.currentTarget.style.background = "#fef2f2"}
+                    onMouseEnter={(e) => (e.currentTarget.style.background = '#fee2e2')}
+                    onMouseLeave={(e) => (e.currentTarget.style.background = '#fef2f2')}
                   >
                     🗑
                   </button>
                 </div>
-              );
+              )
             })
           )}
         </div>
 
         {/* Add Members */}
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
-          <span style={{ fontSize: 13, fontWeight: 600, color: "#374151" }}>Add Member</span>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            marginBottom: 10,
+          }}
+        >
+          <span style={{ fontSize: 13, fontWeight: 600, color: '#374151' }}>Add Member</span>
         </div>
 
-        <div style={{ position: "relative", marginBottom: 8 }}>
-          <span style={{
-            position: "absolute", left: 12, top: "50%",
-            transform: "translateY(-50%)", fontSize: 14, color: "#9ca3af"
-          }}>🔍</span>
+        <div style={{ position: 'relative', marginBottom: 8 }}>
+          <span
+            style={{
+              position: 'absolute',
+              left: 12,
+              top: '50%',
+              transform: 'translateY(-50%)',
+              fontSize: 14,
+              color: '#9ca3af',
+            }}
+          >
+            🔍
+          </span>
           <input
             placeholder="Search engineers..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             style={{
-              display: "block",
-              width: "100%",
-              padding: "9px 12px 9px 36px",
+              display: 'block',
+              width: '100%',
+              padding: '9px 12px 9px 36px',
               borderRadius: 10,
-              border: "1.5px solid #e5e7eb",
+              border: '1.5px solid #e5e7eb',
               fontSize: 13,
-              color: "#111827",
-              background: "#f9fafb",
-              outline: "none",
-              boxSizing: "border-box",
-              fontFamily: "system-ui, sans-serif",
+              color: '#111827',
+              background: '#f9fafb',
+              outline: 'none',
+              boxSizing: 'border-box',
+              fontFamily: 'system-ui, sans-serif',
             }}
-            onFocus={e => { e.target.style.borderColor = "#6366f1"; e.target.style.background = "#fff"; }}
-            onBlur={e => { e.target.style.borderColor = "#e5e7eb"; e.target.style.background = "#f9fafb"; }}
+            onFocus={(e) => {
+              e.target.style.borderColor = '#6366f1'
+              e.target.style.background = '#fff'
+            }}
+            onBlur={(e) => {
+              e.target.style.borderColor = '#e5e7eb'
+              e.target.style.background = '#f9fafb'
+            }}
           />
         </div>
 
-        <div style={{
-          border: "1.5px solid #e5e7eb",
-          borderRadius: 12,
-          overflow: "hidden",
-          marginBottom: 24,
-          maxHeight: 180,
-          overflowY: "auto",
-        }}>
+        <div
+          style={{
+            border: '1.5px solid #e5e7eb',
+            borderRadius: 12,
+            overflow: 'hidden',
+            marginBottom: 24,
+            maxHeight: 180,
+            overflowY: 'auto',
+          }}
+        >
           {availableEngineers.length === 0 ? (
-            <div style={{ padding: "20px", textAlign: "center", color: "#9ca3af", fontSize: 13 }}>
-              {search ? "No engineers found" : "All engineers already added"}
+            <div style={{ padding: '20px', textAlign: 'center', color: '#9ca3af', fontSize: 13 }}>
+              {search ? 'No engineers found' : 'All engineers already added'}
             </div>
           ) : (
             availableEngineers.map((m, idx) => (
@@ -690,29 +824,35 @@ function ManageTeamModal({ team, onClose, onUpdated }) {
                 key={m._id}
                 onClick={() => handleAdd(m._id)}
                 style={{
-                  display: "flex",
-                  alignItems: "center",
+                  display: 'flex',
+                  alignItems: 'center',
                   gap: 12,
-                  padding: "10px 14px",
-                  borderBottom: idx < availableEngineers.length - 1 ? "1px solid #f9fafb" : "none",
-                  background: "#fff",
-                  cursor: "pointer",
-                  transition: "background 0.15s",
+                  padding: '10px 14px',
+                  borderBottom: idx < availableEngineers.length - 1 ? '1px solid #f9fafb' : 'none',
+                  background: '#fff',
+                  cursor: 'pointer',
+                  transition: 'background 0.15s',
                 }}
-                onMouseEnter={e => e.currentTarget.style.background = "#f5f3ff"}
-                onMouseLeave={e => e.currentTarget.style.background = "#fff"}
+                onMouseEnter={(e) => (e.currentTarget.style.background = '#f5f3ff')}
+                onMouseLeave={(e) => (e.currentTarget.style.background = '#fff')}
               >
                 <Avatar initials={m.firstName[0] + m.lastName[0]} color="#a78bfa" size={36} />
                 <div style={{ flex: 1 }}>
-                  <div style={{ fontSize: 14, fontWeight: 500, color: "#111827" }}>
+                  <div style={{ fontSize: 14, fontWeight: 500, color: '#111827' }}>
                     {m.firstName} {m.lastName}
                   </div>
-                  <div style={{ fontSize: 12, color: "#9ca3af" }}>{m.role}</div>
+                  <div style={{ fontSize: 12, color: '#9ca3af' }}>{m.role}</div>
                 </div>
-                <span style={{
-                  fontSize: 12, fontWeight: 700, color: "#6366f1",
-                  background: "#ede9fe", padding: "3px 10px", borderRadius: 20,
-                }}>
+                <span
+                  style={{
+                    fontSize: 12,
+                    fontWeight: 700,
+                    color: '#6366f1',
+                    background: '#ede9fe',
+                    padding: '3px 10px',
+                    borderRadius: 20,
+                  }}
+                >
                   + Add
                 </span>
               </div>
@@ -721,118 +861,128 @@ function ManageTeamModal({ team, onClose, onUpdated }) {
         </div>
 
         {/* Action Buttons */}
-        <div style={{ display: "flex", gap: 12 }}>
+        <div style={{ display: 'flex', gap: 12 }}>
           <button
             onClick={onClose}
             style={{
-              flex: 1, padding: "11px 0", borderRadius: 10,
-              border: "1.5px solid #e5e7eb", background: "#fff",
-              color: "#374151", fontWeight: 600, fontSize: 14,
-              cursor: "pointer", fontFamily: "system-ui, sans-serif",
-              transition: "background 0.15s",
+              flex: 1,
+              padding: '11px 0',
+              borderRadius: 10,
+              border: '1.5px solid #e5e7eb',
+              background: '#fff',
+              color: '#374151',
+              fontWeight: 600,
+              fontSize: 14,
+              cursor: 'pointer',
+              fontFamily: 'system-ui, sans-serif',
+              transition: 'background 0.15s',
             }}
-            onMouseEnter={e => e.currentTarget.style.background = "#f9fafb"}
-            onMouseLeave={e => e.currentTarget.style.background = "#fff"}
+            onMouseEnter={(e) => (e.currentTarget.style.background = '#f9fafb')}
+            onMouseLeave={(e) => (e.currentTarget.style.background = '#fff')}
           >
             Cancel
           </button>
           <button
             onClick={handleSave}
             style={{
-              flex: 2, padding: "11px 0", borderRadius: 10,
-              border: "none", background: "#6366f1",
-              color: "#fff", fontWeight: 700, fontSize: 14,
-              cursor: "pointer", fontFamily: "system-ui, sans-serif",
-              transition: "background 0.15s",
+              flex: 2,
+              padding: '11px 0',
+              borderRadius: 10,
+              border: 'none',
+              background: '#6366f1',
+              color: '#fff',
+              fontWeight: 700,
+              fontSize: 14,
+              cursor: 'pointer',
+              fontFamily: 'system-ui, sans-serif',
+              transition: 'background 0.15s',
             }}
-            onMouseEnter={e => e.currentTarget.style.background = "#4f46e5"}
-            onMouseLeave={e => e.currentTarget.style.background = "#6366f1"}
+            onMouseEnter={(e) => (e.currentTarget.style.background = '#4f46e5')}
+            onMouseLeave={(e) => (e.currentTarget.style.background = '#6366f1')}
           >
             ✓ Save Changes
           </button>
         </div>
       </div>
     </div>
-  );
+  )
 }
 
-
-
 export default function TeamsPage() {
-  const [teams, setTeams] = useState([]);
-  const [managingTeam, setManagingTeam] = useState(null);
-  const [deletingTeam, setDeletingTeam] = useState(null);
-  const [showModal, setShowModal] = useState(false);
-  const [search, setSearch] = useState("");
-  const [activeState, setActiveState] = useState("Team");
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const [isMobileScreen, setIsMobileScreen] = useState(window.innerWidth <= 786);
+  const [teams, setTeams] = useState([])
+  const [managingTeam, setManagingTeam] = useState(null)
+  const [deletingTeam, setDeletingTeam] = useState(null)
+  const [showModal, setShowModal] = useState(false)
+  const [search, setSearch] = useState('')
+  const [activeState, setActiveState] = useState('Team')
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false)
+  const [isMobileScreen, setIsMobileScreen] = useState(window.innerWidth <= 786)
 
   useEffect(() => {
-    const storedUser = JSON.parse(localStorage.getItem("loggedInUser"));
-    if (!storedUser) return;
+    const storedUser = JSON.parse(localStorage.getItem('loggedInUser'))
+    if (!storedUser) return
     fetch(`/api/admin/teams/${storedUser.id}`)
-      .then(res => res.json())
-      .then(data => {
-        const formatted = data.map(team => ({
+      .then((res) => res.json())
+      .then((data) => {
+        const formatted = data.map((team) => ({
           id: team._id,
           name: team.teamName,
           focus: team.focus,
-          emoji: "⭐",
+          emoji: '⭐',
           memberCount: team.members.length,
-          memberIds: team.members.map(m => m._id),
-          members: team.members.map(m => ({
+          memberIds: team.members.map((m) => m._id),
+          members: team.members.map((m) => ({
             id: m._id,
             name: `${m.firstName} ${m.lastName}`,
             initials: m.firstName[0] + m.lastName[0],
             role: m.role,
-            color: "#6366f1"
-          }))
-        }));
-        setTeams(formatted);
-      });
-  }, []);
+            color: '#6366f1',
+          })),
+        }))
+        setTeams(formatted)
+      })
+  }, [])
 
-  const sidebarRef = useRef(null);
-  const hamburgerRef = useRef(null);
-  const navigate = useNavigate();
+  const sidebarRef = useRef(null)
+  const hamburgerRef = useRef(null)
+  const navigate = useNavigate()
 
-  const storedUser = JSON.parse(localStorage.getItem("loggedInUser"));
-  const name = storedUser ? `${storedUser.firstName} ${storedUser.lastName}` : "JOE MAX";
+  const storedUser = JSON.parse(localStorage.getItem('loggedInUser'))
+  const name = storedUser ? `${storedUser.firstName} ${storedUser.lastName}` : 'JOE MAX'
 
   const getInitials = (fullName) => {
-    const words = fullName.trim().split(" ");
-    return ((words[0]?.[0] || "") + (words[1]?.[0] || "")).toUpperCase();
-  };
+    const words = fullName.trim().split(' ')
+    return ((words[0]?.[0] || '') + (words[1]?.[0] || '')).toUpperCase()
+  }
 
   useEffect(() => {
     const handleResize = () => {
-      const mobile = window.innerWidth <= 786;
-      setIsMobileScreen(mobile);
-      if (!mobile) setIsSidebarOpen(false);
-    };
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
+      const mobile = window.innerWidth <= 786
+      setIsMobileScreen(mobile)
+      if (!mobile) setIsSidebarOpen(false)
+    }
+    window.addEventListener('resize', handleResize)
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
 
   useEffect(() => {
     const handleClickOutside = (event) => {
-      if (!isMobileScreen || !isSidebarOpen) return;
-      const clickedInsideSidebar = sidebarRef.current && sidebarRef.current.contains(event.target);
-      const clickedHamburger = hamburgerRef.current && hamburgerRef.current.contains(event.target);
-      if (!clickedInsideSidebar && !clickedHamburger) setIsSidebarOpen(false);
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    document.addEventListener("touchstart", handleClickOutside);
+      if (!isMobileScreen || !isSidebarOpen) return
+      const clickedInsideSidebar = sidebarRef.current && sidebarRef.current.contains(event.target)
+      const clickedHamburger = hamburgerRef.current && hamburgerRef.current.contains(event.target)
+      if (!clickedInsideSidebar && !clickedHamburger) setIsSidebarOpen(false)
+    }
+    document.addEventListener('mousedown', handleClickOutside)
+    document.addEventListener('touchstart', handleClickOutside)
     return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-      document.removeEventListener("touchstart", handleClickOutside);
-    };
-  }, [isMobileScreen, isSidebarOpen]);
+      document.removeEventListener('mousedown', handleClickOutside)
+      document.removeEventListener('touchstart', handleClickOutside)
+    }
+  }, [isMobileScreen, isSidebarOpen])
 
-  const totalMembers = teams.reduce((acc, t) => acc + t.memberCount, 0);
-  const handleCreated = () => window.location.reload();
-  const filtered = teams.filter((t) => t.name.toLowerCase().includes(search.toLowerCase()));
+  const totalMembers = teams.reduce((acc, t) => acc + t.memberCount, 0)
+  const handleCreated = () => window.location.reload()
+  const filtered = teams.filter((t) => t.name.toLowerCase().includes(search.toLowerCase()))
 
   return (
     <>
@@ -1050,10 +1200,42 @@ export default function TeamsPage() {
                 <img className="tm-logo" src={logo} alt="logo" />
                 <hr className="tm-sidebar-line" />
                 <div className="tm-sidebar-menu">
-                  <button className={`tm-sidebar-btn ${activeState === "dashboard" ? "active" : ""}`} onClick={() => { setActiveState("dashboard"); navigate("/dashboard"); }}>Dashboard</button>
-                  <button className={`tm-sidebar-btn ${activeState === "priorify" ? "active" : ""}`} onClick={() => { setActiveState("priorify"); navigate("/priority"); }}>Priority</button>
-                  <button className={`tm-sidebar-btn ${activeState === "graph" ? "active" : ""}`} onClick={() => { setActiveState("graph"); navigate("/graph"); }}>Graph</button>
-                  <button className={`tm-sidebar-btn ${activeState === "Team" ? "active" : ""}`} onClick={() => { setActiveState("Team"); navigate("/createteam"); }}>Team</button>
+                  <button
+                    className={`tm-sidebar-btn ${activeState === 'dashboard' ? 'active' : ''}`}
+                    onClick={() => {
+                      setActiveState('dashboard')
+                      navigate('/dashboard')
+                    }}
+                  >
+                    Dashboard
+                  </button>
+                  <button
+                    className={`tm-sidebar-btn ${activeState === 'priorify' ? 'active' : ''}`}
+                    onClick={() => {
+                      setActiveState('priorify')
+                      navigate('/priority')
+                    }}
+                  >
+                    Priority
+                  </button>
+                  <button
+                    className={`tm-sidebar-btn ${activeState === 'graph' ? 'active' : ''}`}
+                    onClick={() => {
+                      setActiveState('graph')
+                      navigate('/graph')
+                    }}
+                  >
+                    Graph
+                  </button>
+                  <button
+                    className={`tm-sidebar-btn ${activeState === 'Team' ? 'active' : ''}`}
+                    onClick={() => {
+                      setActiveState('Team')
+                      navigate('/createteam')
+                    }}
+                  >
+                    Team
+                  </button>
                 </div>
               </div>
               <div className="tm-sidebar-bottom">
@@ -1069,41 +1251,66 @@ export default function TeamsPage() {
             </div>
           )}
 
-          <div className={`tm-main ${isSidebarOpen ? "sidebar-open" : ""}`}>
+          <div className={`tm-main ${isSidebarOpen ? 'sidebar-open' : ''}`}>
             <div className="tm-topbar">
               <div className="tm-topbar-left">
-                <img ref={hamburgerRef} className="tm-hamburger-icon" src={hamburger} onClick={() => setIsSidebarOpen(!isSidebarOpen)} alt="button" style={{ cursor: "pointer" }} />
+                <img
+                  ref={hamburgerRef}
+                  className="tm-hamburger-icon"
+                  src={hamburger}
+                  onClick={() => setIsSidebarOpen(!isSidebarOpen)}
+                  alt="button"
+                  style={{ cursor: 'pointer' }}
+                />
                 <h1 className="tm-page-title">Teams</h1>
               </div>
               <div className="tm-header-right">
                 <div className="tm-date-chip">📅 {formattedDate}</div>
-                <button className="tm-create-btn" onClick={() => setShowModal(true)}>+ Create Team</button>
+                <button className="tm-create-btn" onClick={() => setShowModal(true)}>
+                  + Create Team
+                </button>
               </div>
             </div>
 
             <div className="tm-subbar">
-              <span style={{ fontSize: 13, color: "#6b7280" }}>{teams.length} teams · {totalMembers} members total</span>
+              <span style={{ fontSize: 13, color: '#6b7280' }}>
+                {teams.length} teams · {totalMembers} members total
+              </span>
               <div className="tm-search-box">
-                <span style={{ color: "#9ca3af", fontSize: 15 }}>🔍</span>
+                <span style={{ color: '#9ca3af', fontSize: 15 }}>🔍</span>
                 <input
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search teams..."
-                  style={{ border: "none", outline: "none", fontSize: 13, color: "#374151", width: "100%", background: "transparent" }}
+                  style={{
+                    border: 'none',
+                    outline: 'none',
+                    fontSize: 13,
+                    color: '#374151',
+                    width: '100%',
+                    background: 'transparent',
+                  }}
                 />
               </div>
             </div>
 
             <div className="tm-grid">
               {filtered.map((team) => (
-                <TeamCard key={team.id} team={team} onManage={setManagingTeam} onDelete={setDeletingTeam} />
+                <TeamCard
+                  key={team.id}
+                  team={team}
+                  onManage={setManagingTeam}
+                  onDelete={setDeletingTeam}
+                />
               ))}
             </div>
           </div>
         </div>
       </div>
 
-      {showModal && <CreateTeamModal onClose={() => setShowModal(false)} onCreated={handleCreated} />}
+      {showModal && (
+        <CreateTeamModal onClose={() => setShowModal(false)} onCreated={handleCreated} />
+      )}
       {managingTeam && (
         <ManageTeamModal
           team={managingTeam}
@@ -1119,5 +1326,5 @@ export default function TeamsPage() {
         />
       )}
     </>
-  );
+  )
 }

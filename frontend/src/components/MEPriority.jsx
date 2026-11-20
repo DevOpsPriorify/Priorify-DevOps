@@ -1,253 +1,238 @@
-import React, { useState, useRef, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
-import hamburger from "../assets/hamburger.png";
-import logo from "../assets/logo.png";
+import React, { useState, useRef, useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
+import hamburger from '../assets/hamburger.png'
+import logo from '../assets/logo.png'
 
 const priorityStyles = {
-  High: { bg: "#fff5f5", text: "#e53e3e", dot: "#e53e3e" },
-  Medium: { bg: "#fffaf0", text: "#dd6b20", dot: "#ed8936" },
-  Low: { bg: "#f0fff4", text: "#38a169", dot: "#48bb78" },
-};
+  High: { bg: '#fff5f5', text: '#e53e3e', dot: '#e53e3e' },
+  Medium: { bg: '#fffaf0', text: '#dd6b20', dot: '#ed8936' },
+  Low: { bg: '#f0fff4', text: '#38a169', dot: '#48bb78' },
+}
 
 const sentimentEmoji = {
-  Positive: "😊",
-  Negative: "😞",
-  Neutral: "😐",
-};
+  Positive: '😊',
+  Negative: '😞',
+  Neutral: '😐',
+}
 
 const LeftSideBar = {
-  display: "flex",
-  flexDirection: "column",
-  height: "100vh",
-  width: "15vw",
-  minWidth: "200px",
-  backgroundColor: "#1a1f2e",
-  position: "fixed",
-  left: "0",
+  display: 'flex',
+  flexDirection: 'column',
+  height: '100vh',
+  width: '15vw',
+  minWidth: '200px',
+  backgroundColor: '#1a1f2e',
+  position: 'fixed',
+  left: '0',
   top: 0,
   zIndex: 1000,
-  overflow: "visible",
-};
+  overflow: 'visible',
+}
 
 const UpperDivImg = {
-  paddingTop: "10px",
-  width: "100%",
-  maxWidth: "255px",
-  height: "auto",
-};
+  paddingTop: '10px',
+  width: '100%',
+  maxWidth: '255px',
+  height: 'auto',
+}
 
 const MiddleDiv = {
-  paddingTop: "20px",
-  display: "flex",
-  flexDirection: "column",
-};
+  paddingTop: '20px',
+  display: 'flex',
+  flexDirection: 'column',
+}
 
 const sidebarButtonBase = {
-  border: "none",
-  color: "white",
-  padding: "14px 16px",
-  cursor: "pointer",
-  width: "100%",
-};
+  border: 'none',
+  color: 'white',
+  padding: '14px 16px',
+  cursor: 'pointer',
+  width: '100%',
+}
 
 const activeButton = {
   ...sidebarButtonBase,
-  backgroundColor: "#4C7CF3",
-};
+  backgroundColor: '#4C7CF3',
+}
 
 const MiddleDivButton = {
   ...sidebarButtonBase,
-  backgroundColor: "#1a1f2e",
-};
+  backgroundColor: '#1a1f2e',
+}
 
 const LeftSideInnerDiv1 = {
-  display: "flex",
-  flexDirection: "column",
-  gap: "10px",
-};
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '10px',
+}
 
 const LeftSideInnerDiv2 = {
-  display: "flex",
-  flexDirection: "column",
-  gap: "10px",
-  marginTop: "auto",
-};
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '10px',
+  marginTop: 'auto',
+}
 
 const hrLine = {
-  border: "none",
-  height: "1px",
-  backgroundColor: "rgba(255,255,255,0.2)",
-  width: "100%",
-};
+  border: 'none',
+  height: '1px',
+  backgroundColor: 'rgba(255,255,255,0.2)',
+  width: '100%',
+}
 
 const hamburgerBtn = {
-  background: "transparent",
-  border: "none",
-  cursor: "pointer",
-  width: "40px",
-  height: "40px",
+  background: 'transparent',
+  border: 'none',
+  cursor: 'pointer',
+  width: '40px',
+  height: '40px',
   padding: 0,
   flexShrink: 0,
-};
+}
 
-const API_BASE = "";
+const API_BASE = ''
 
 export default function MEPriority() {
-  const [teamName, setTeamName] = useState("");
-  const [teamMembers, setTeamMembers] = useState([]);
-  const [sentimentFilter, setSentimentFilter] = useState("All");
-  const [priorityFilter, setPriorityFilter] = useState("All");
-  const [search, setSearch] = useState("");
-  const [activeState, setActiveState] = useState("MEPriority");
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const [isTeamDropupOpen, setIsTeamDropupOpen] = useState(false);
+  const [teamName, setTeamName] = useState('')
+  const [teamMembers, setTeamMembers] = useState([])
+  const [sentimentFilter, setSentimentFilter] = useState('All')
+  const [priorityFilter, setPriorityFilter] = useState('All')
+  const [search, setSearch] = useState('')
+  const [activeState, setActiveState] = useState('MEPriority')
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false)
+  const [isTeamDropupOpen, setIsTeamDropupOpen] = useState(false)
 
   // --- All Features table state ---
-  const [allFeatures, setAllFeatures] = useState([]);
-  const [featuresLoading, setFeaturesLoading] = useState(true);
-  const [featuresError, setFeaturesError] = useState(null);
+  const [allFeatures, setAllFeatures] = useState([])
+  const [featuresLoading, setFeaturesLoading] = useState(true)
+  const [featuresError, setFeaturesError] = useState(null)
 
   // --- Sprint Backlog state ---
-  const [sprintItems, setSprintItems] = useState([]);
-  const [sprintLoading, setSprintLoading] = useState(true);
-  const [sprintError, setSprintError] = useState(null);
+  const [sprintItems, setSprintItems] = useState([])
+  const [sprintLoading, setSprintLoading] = useState(true)
+  const [sprintError, setSprintError] = useState(null)
 
-  const navigate = useNavigate();
-  const teamDropupRef = useRef(null);
+  const navigate = useNavigate()
+  const teamDropupRef = useRef(null)
 
   // --- Fetch team from API ---
-  const fetchTeam = async () => {
-    try {
-      const storedUser = JSON.parse(localStorage.getItem("loggedInUser"));
-      if (!storedUser) return;
-
-      const res = await fetch(
-        `${API_BASE}/api/admin/engineer-team/${storedUser.id}`
-      );
-
-      const team = await res.json();
-      if (!team) return;
-
-      setTeamName(team.teamName);
-
-      const members = team.members.map((m) => ({
-        id: m._id,
-        name: `${m.firstName} ${m.lastName}`,
-        role: m.role,
-        isLoggedIn: m._id === storedUser.id,
-      }));
-
-      setTeamMembers(members);
-    } catch (err) {
-      console.error("Error fetching team:", err);
-    }
-  };
-
   useEffect(() => {
-    fetchTeam();
-  }, []);
+    const storedUser = JSON.parse(localStorage.getItem('loggedInUser'))
+    if (!storedUser) return
+
+    fetch(`${API_BASE}/api/admin/engineer-team/${storedUser.id}`)
+      .then((res) => res.json())
+      .then((team) => {
+        if (!team) return
+
+        setTeamName(team.teamName)
+
+        const members = team.members.map((m) => ({
+          id: m._id,
+          name: `${m.firstName} ${m.lastName}`,
+          role: m.role,
+          isLoggedIn: m._id === storedUser.id,
+        }))
+
+        setTeamMembers(members)
+      })
+      .catch((err) => {
+        console.error('Error fetching team:', err)
+      })
+  }, [])
 
   // --- Fetch all features for table ---
   useEffect(() => {
-    setFeaturesLoading(true);
-    setFeaturesError(null);
     fetch(`${API_BASE}/api/sentiment`)
       .then((res) => {
-        if (!res.ok) throw new Error("Failed to fetch features");
-        return res.json();
+        if (!res.ok) throw new Error('Failed to fetch features')
+        return res.json()
       })
       .then((data) => {
-        const raw = Array.isArray(data) ? data : (data.results || []);
+        const raw = Array.isArray(data) ? data : data.results || []
         const items = raw.map((item) => ({
           ...item,
           id: item._id,
-          name: item.feedbackText || item.name || "Untitled",
+          name: item.feedbackText || item.name || 'Untitled',
           mentions: item.mentions ?? 0,
-          priority: item.priority || "Low",
+          priority: item.priority || 'Low',
           score: item.score ?? 0,
           date: item.createdAt
-            ? new Date(item.createdAt).toLocaleDateString("en-GB", {
-                day: "2-digit",
-                month: "short",
-                year: "numeric",
+            ? new Date(item.createdAt).toLocaleDateString('en-GB', {
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric',
               })
-            : "—",
-        }));
-        setAllFeatures(items);
-        setFeaturesLoading(false);
+            : '—',
+        }))
+        setAllFeatures(items)
+        setFeaturesLoading(false)
       })
       .catch((err) => {
-        console.error("Features fetch error:", err);
-        setFeaturesError("Failed to load features.");
-        setFeaturesLoading(false);
-      });
-  }, []);
+        console.error('Features fetch error:', err)
+        setFeaturesError('Failed to load features.')
+        setFeaturesLoading(false)
+      })
+  }, [])
 
   // --- Fetch Sprint Backlog: top 3 High priority ---
   useEffect(() => {
-    setSprintLoading(true);
-    setSprintError(null);
     fetch(`${API_BASE}/api/sentiment/negative`)
       .then((res) => {
-        if (!res.ok) throw new Error("Failed to fetch sprint backlog");
-        return res.json();
+        if (!res.ok) throw new Error('Failed to fetch sprint backlog')
+        return res.json()
       })
       .then((data) => {
         const highPriority = (data.results || [])
-          .filter((item) => item.priority === "High")
+          .filter((item) => item.priority === 'High')
           .slice(0, 3)
           .map((item, index) => ({
             ...item,
             rank: index + 1,
-            name: item.feedbackText || "Untitled",
+            name: item.feedbackText || 'Untitled',
             mentions: item.mentions ?? 0,
-            priority: "High",
-          }));
-        setSprintItems(highPriority);
-        setSprintLoading(false);
+            priority: 'High',
+          }))
+        setSprintItems(highPriority)
+        setSprintLoading(false)
       })
       .catch((err) => {
-        console.error("Sprint Backlog fetch error:", err);
-        setSprintError("Failed to load sprint backlog.");
-        setSprintLoading(false);
-      });
-  }, []);
+        console.error('Sprint Backlog fetch error:', err)
+        setSprintError('Failed to load sprint backlog.')
+        setSprintLoading(false)
+      })
+  }, [])
 
   const getInitials = (fullName) => {
-    if (!fullName || !fullName.trim()) return "??";
-    const words = fullName.trim().split(" ");
-    const first = words[0]?.[0] || "";
-    const last = words[1]?.[0] || "";
-    return (first + last).toUpperCase();
-  };
+    if (!fullName || !fullName.trim()) return '??'
+    const words = fullName.trim().split(' ')
+    const first = words[0]?.[0] || ''
+    const last = words[1]?.[0] || ''
+    return (first + last).toUpperCase()
+  }
 
   useEffect(() => {
     const handleClickOutside = (event) => {
-      if (
-        teamDropupRef.current &&
-        !teamDropupRef.current.contains(event.target)
-      ) {
-        setIsTeamDropupOpen(false);
+      if (teamDropupRef.current && !teamDropupRef.current.contains(event.target)) {
+        setIsTeamDropupOpen(false)
       }
-    };
+    }
 
-    document.addEventListener("mousedown", handleClickOutside);
-    document.addEventListener("touchstart", handleClickOutside);
+    document.addEventListener('mousedown', handleClickOutside)
+    document.addEventListener('touchstart', handleClickOutside)
 
     return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-      document.removeEventListener("touchstart", handleClickOutside);
-    };
-  }, []);
+      document.removeEventListener('mousedown', handleClickOutside)
+      document.removeEventListener('touchstart', handleClickOutside)
+    }
+  }, [])
 
   const filteredFeatures = allFeatures.filter((f) => {
-    const matchesPriority =
-      priorityFilter === "All" || f.priority === priorityFilter;
-    const matchesSentiment =
-      sentimentFilter === "All" || f.sentiment === sentimentFilter;
-    const matchesSearch = f.name.toLowerCase().includes(search.toLowerCase());
-    return matchesPriority && matchesSentiment && matchesSearch;
-  });
+    const matchesPriority = priorityFilter === 'All' || f.priority === priorityFilter
+    const matchesSentiment = sentimentFilter === 'All' || f.sentiment === sentimentFilter
+    const matchesSearch = f.name.toLowerCase().includes(search.toLowerCase())
+    return matchesPriority && matchesSentiment && matchesSearch
+  })
 
   return (
     <div>
@@ -595,9 +580,7 @@ export default function MEPriority() {
         }
       `}</style>
 
-      {isSidebarOpen && (
-        <div className="fa-overlay" onClick={() => setIsSidebarOpen(false)} />
-      )}
+      {isSidebarOpen && <div className="fa-overlay" onClick={() => setIsSidebarOpen(false)} />}
 
       {isSidebarOpen && (
         <div style={LeftSideBar} className="fa-sidebar">
@@ -606,23 +589,19 @@ export default function MEPriority() {
             <hr style={hrLine} />
             <div style={MiddleDiv}>
               <button
-                style={
-                  activeState === "dashboard" ? activeButton : MiddleDivButton
-                }
+                style={activeState === 'dashboard' ? activeButton : MiddleDivButton}
                 onClick={() => {
-                  setActiveState("dashboard");
-                  navigate("/teamdashboard");
+                  setActiveState('dashboard')
+                  navigate('/teamdashboard')
                 }}
               >
                 Dashboard
               </button>
               <button
-                style={
-                  activeState === "MEPriority" ? activeButton : MiddleDivButton
-                }
+                style={activeState === 'MEPriority' ? activeButton : MiddleDivButton}
                 onClick={() => {
-                  setActiveState("MEPriority");
-                  navigate("/MEPriority");
+                  setActiveState('MEPriority')
+                  navigate('/MEPriority')
                 }}
               >
                 Priority
@@ -636,28 +615,17 @@ export default function MEPriority() {
             <div className="lower-div">
               <div className="lower-inner-div-1">{getInitials(teamName)}</div>
 
-              <div
-                className="lower-inner-div-2 team-dropup-wrapper"
-                ref={teamDropupRef}
-              >
+              <div className="lower-inner-div-2 team-dropup-wrapper" ref={teamDropupRef}>
                 <button
                   className="team-name-btn"
                   onClick={() => setIsTeamDropupOpen((prev) => !prev)}
                 >
                   <div className="team-title-wrap">
-                    <h4 className="lower-inner-div-2-heading">
-                      {teamName || "Loading..."}
-                    </h4>
-                    <p className="team-member-count">
-                      {teamMembers.length} members
-                    </p>
+                    <h4 className="lower-inner-div-2-heading">{teamName || 'Loading...'}</h4>
+                    <p className="team-member-count">{teamMembers.length} members</p>
                   </div>
 
-                  <span
-                    className={`team-arrow ${isTeamDropupOpen ? "open" : ""}`}
-                  >
-                    ▾
-                  </span>
+                  <span className={`team-arrow ${isTeamDropupOpen ? 'open' : ''}`}>▾</span>
                 </button>
 
                 {isTeamDropupOpen && (
@@ -669,22 +637,14 @@ export default function MEPriority() {
                     <div className="team-menu-list">
                       {teamMembers.map((member) => (
                         <div key={member.id} className="team-member-card">
-                          <div className="team-member-avatar">
-                            {getInitials(member.name)}
-                          </div>
+                          <div className="team-member-avatar">{getInitials(member.name)}</div>
 
                           <div className="team-member-details">
                             <div className="team-member-name-row">
-                              <span className="team-member-name">
-                                {member.name}
-                              </span>
-                              {member.isLoggedIn && (
-                                <span className="online-dot"></span>
-                              )}
+                              <span className="team-member-name">{member.name}</span>
+                              {member.isLoggedIn && <span className="online-dot"></span>}
                             </div>
-                            <div className="team-member-role">
-                              {member.role}
-                            </div>
+                            <div className="team-member-role">{member.role}</div>
                           </div>
                         </div>
                       ))}
@@ -700,34 +660,34 @@ export default function MEPriority() {
       <div
         className="fa-main analytics-page"
         style={{
-          background: "#f7f9fc",
-          minHeight: "100vh",
-          padding: "15px",
-          fontFamily: "Inter, system-ui, sans-serif",
-          width: isSidebarOpen ? "calc(100vw - 15vw)" : "100vw",
-          marginLeft: isSidebarOpen ? "15vw" : "0",
-          boxSizing: "border-box",
-          transition: "margin-left 0.2s ease, width 0.2s ease",
+          background: '#f7f9fc',
+          minHeight: '100vh',
+          padding: '15px',
+          fontFamily: 'Inter, system-ui, sans-serif',
+          width: isSidebarOpen ? 'calc(100vw - 15vw)' : '100vw',
+          marginLeft: isSidebarOpen ? '15vw' : '0',
+          boxSizing: 'border-box',
+          transition: 'margin-left 0.2s ease, width 0.2s ease',
         }}
       >
         {/* --- HEADER --- */}
         <div
           className="fa-header"
           style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "flex-start",
-            marginBottom: "24px",
-            flexWrap: "wrap",
-            gap: "12px",
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'flex-start',
+            marginBottom: '24px',
+            flexWrap: 'wrap',
+            gap: '12px',
           }}
         >
           <div
             style={{
-              display: "flex",
-              justifyContent: "center",
-              alignItems: "center",
-              gap: "15px",
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
+              gap: '15px',
             }}
           >
             <img
@@ -738,9 +698,9 @@ export default function MEPriority() {
             />
             <h1
               style={{
-                fontSize: "24px",
-                fontWeight: "700",
-                color: "#1a202c",
+                fontSize: '24px',
+                fontWeight: '700',
+                color: '#1a202c',
                 margin: 0,
               }}
             >
@@ -750,19 +710,19 @@ export default function MEPriority() {
 
           <div
             className="fa-header-right"
-            style={{ display: "flex", gap: "12px", flexWrap: "wrap" }}
+            style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}
           >
             <div
               style={{
-                position: "relative",
-                display: "flex",
-                alignItems: "center",
+                position: 'relative',
+                display: 'flex',
+                alignItems: 'center',
                 flex: 1,
-                minWidth: "140px",
+                minWidth: '140px',
               }}
             >
               <svg
-                style={{ position: "absolute", left: "10px" }}
+                style={{ position: 'absolute', left: '10px' }}
                 width="14"
                 height="14"
                 viewBox="0 0 24 24"
@@ -780,19 +740,17 @@ export default function MEPriority() {
                 onChange={(e) => setSearch(e.target.value)}
                 className="fa-search-input"
                 style={{
-                  padding: "8px 12px 8px 32px",
-                  borderRadius: "8px",
-                  border: "1px solid #e2e8f0",
-                  fontSize: "13px",
-                  width: "180px",
-                  outline: "none",
-                  color: "#4a5568",
-                  background: "#fff",
+                  padding: '8px 12px 8px 32px',
+                  borderRadius: '8px',
+                  border: '1px solid #e2e8f0',
+                  fontSize: '13px',
+                  width: '180px',
+                  outline: 'none',
+                  color: '#4a5568',
+                  background: '#fff',
                 }}
               />
             </div>
-
-
           </div>
         </div>
 
@@ -800,24 +758,24 @@ export default function MEPriority() {
         <div
           className="fa-filters"
           style={{
-            background: "#fff",
-            borderRadius: "12px",
-            padding: "12px 20px",
-            display: "flex",
-            alignItems: "center",
-            gap: "20px",
-            boxShadow: "0 1px 3px rgba(0,0,0,0.05)",
-            marginBottom: "24px",
-            overflowX: "auto",
+            background: '#fff',
+            borderRadius: '12px',
+            padding: '12px 20px',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '20px',
+            boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
+            marginBottom: '24px',
+            overflowX: 'auto',
           }}
         >
           <span
             style={{
-              fontSize: "12px",
-              fontWeight: "700",
-              color: "#cbd5e0",
-              letterSpacing: "0.05em",
-              whiteSpace: "nowrap",
+              fontSize: '12px',
+              fontWeight: '700',
+              color: '#cbd5e0',
+              letterSpacing: '0.05em',
+              whiteSpace: 'nowrap',
             }}
           >
             FILTERS
@@ -826,19 +784,19 @@ export default function MEPriority() {
           <div
             className="fa-filter-group"
             style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "8px",
-              borderRight: "1px solid #edf2f7",
-              paddingRight: "20px",
-              flexWrap: "wrap",
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px',
+              borderRight: '1px solid #edf2f7',
+              paddingRight: '20px',
+              flexWrap: 'wrap',
             }}
           >
             <span
               style={{
-                fontSize: "13px",
-                color: "#718096",
-                whiteSpace: "nowrap",
+                fontSize: '13px',
+                color: '#718096',
+                whiteSpace: 'nowrap',
               }}
             >
               Sentiment:
@@ -846,47 +804,46 @@ export default function MEPriority() {
 
             <div
               className="fa-filter-buttons"
-              style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}
+              style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}
             >
-              {["All", "Positive", "Negative", "Neutral"].map((s) => (
+              {['All', 'Positive', 'Negative', 'Neutral'].map((s) => (
                 <button
                   key={s}
                   onClick={() => setSentimentFilter(s)}
                   style={{
-                    padding: "4px 12px",
-                    borderRadius: "20px",
-                    border:
-                      sentimentFilter === s ? "none" : "1px solid #e2e8f0",
+                    padding: '4px 12px',
+                    borderRadius: '20px',
+                    border: sentimentFilter === s ? 'none' : '1px solid #e2e8f0',
                     background:
                       sentimentFilter === s
-                        ? s === "Positive"
-                          ? "#c6f6d5"
-                          : s === "Negative"
-                          ? "#fed7d7"
-                          : s === "Neutral"
-                          ? "#e9d8fd"
-                          : "#4299e1"
-                        : "transparent",
+                        ? s === 'Positive'
+                          ? '#c6f6d5'
+                          : s === 'Negative'
+                            ? '#fed7d7'
+                            : s === 'Neutral'
+                              ? '#e9d8fd'
+                              : '#4299e1'
+                        : 'transparent',
                     color:
                       sentimentFilter === s
-                        ? s === "Positive"
-                          ? "#276749"
-                          : s === "Negative"
-                          ? "#9b2c2c"
-                          : s === "Neutral"
-                          ? "#553c9a"
-                          : "#fff"
-                        : "#4a5568",
-                    fontSize: "12px",
-                    fontWeight: "500",
-                    cursor: "pointer",
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "4px",
-                    whiteSpace: "nowrap",
+                        ? s === 'Positive'
+                          ? '#276749'
+                          : s === 'Negative'
+                            ? '#9b2c2c'
+                            : s === 'Neutral'
+                              ? '#553c9a'
+                              : '#fff'
+                        : '#4a5568',
+                    fontSize: '12px',
+                    fontWeight: '500',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '4px',
+                    whiteSpace: 'nowrap',
                   }}
                 >
-                  {s !== "All" && <span>{sentimentEmoji[s]}</span>} {s}
+                  {s !== 'All' && <span>{sentimentEmoji[s]}</span>} {s}
                 </button>
               ))}
             </div>
@@ -895,19 +852,19 @@ export default function MEPriority() {
           <div
             className="fa-filter-group"
             style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "8px",
-              borderRight: "1px solid #edf2f7",
-              paddingRight: "20px",
-              flexWrap: "wrap",
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px',
+              borderRight: '1px solid #edf2f7',
+              paddingRight: '20px',
+              flexWrap: 'wrap',
             }}
           >
             <span
               style={{
-                fontSize: "13px",
-                color: "#718096",
-                whiteSpace: "nowrap",
+                fontSize: '13px',
+                color: '#718096',
+                whiteSpace: 'nowrap',
               }}
             >
               Priority:
@@ -915,95 +872,92 @@ export default function MEPriority() {
 
             <div
               className="fa-filter-buttons"
-              style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}
+              style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}
             >
-              {["All", "High", "Medium", "Low"].map((p) => (
+              {['All', 'High', 'Medium', 'Low'].map((p) => (
                 <button
                   key={p}
                   onClick={() => setPriorityFilter(p)}
                   style={{
-                    padding: "4px 12px",
-                    borderRadius: "20px",
-                    border:
-                      priorityFilter === p ? "none" : "1px solid #e2e8f0",
+                    padding: '4px 12px',
+                    borderRadius: '20px',
+                    border: priorityFilter === p ? 'none' : '1px solid #e2e8f0',
                     background:
                       priorityFilter === p
-                        ? p === "Low"
-                          ? "#c6f6d5"
-                          : p === "High"
-                          ? "#fed7d7"
-                          : p === "Medium"
-                          ? "#feebc8"
-                          : "#4299e1"
-                        : "transparent",
+                        ? p === 'Low'
+                          ? '#c6f6d5'
+                          : p === 'High'
+                            ? '#fed7d7'
+                            : p === 'Medium'
+                              ? '#feebc8'
+                              : '#4299e1'
+                        : 'transparent',
                     color:
                       priorityFilter === p
-                        ? p === "Low"
-                          ? "#276749"
-                          : p === "High"
-                          ? "#9b2c2c"
-                          : p === "Medium"
-                          ? "#9c4221"
-                          : "#fff"
-                        : "#4a5568",
-                    fontSize: "12px",
-                    fontWeight: "500",
-                    cursor: "pointer",
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "6px",
-                    whiteSpace: "nowrap",
+                        ? p === 'Low'
+                          ? '#276749'
+                          : p === 'High'
+                            ? '#9b2c2c'
+                            : p === 'Medium'
+                              ? '#9c4221'
+                              : '#fff'
+                        : '#4a5568',
+                    fontSize: '12px',
+                    fontWeight: '500',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    whiteSpace: 'nowrap',
                   }}
                 >
-                  {p !== "All" && (
+                  {p !== 'All' && (
                     <span
                       style={{
-                        width: "8px",
-                        height: "8px",
-                        borderRadius: "50%",
+                        width: '8px',
+                        height: '8px',
+                        borderRadius: '50%',
                         background: priorityStyles[p].dot,
                         flexShrink: 0,
                       }}
                     />
-                  )}{" "}
+                  )}{' '}
                   {p}
                 </button>
               ))}
             </div>
           </div>
-
-          
         </div>
 
         {/* --- FEATURE REQUESTS TABLE --- */}
         <div
           style={{
-            background: "#fff",
-            borderRadius: "12px",
-            padding: "24px",
-            boxShadow: "0 1px 3px rgba(0,0,0,0.05)",
-            marginBottom: "24px",
-            overflowX: "auto",
-            maxHeight: "480px",
-            overflowY: "auto",
+            background: '#fff',
+            borderRadius: '12px',
+            padding: '24px',
+            boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
+            marginBottom: '24px',
+            overflowX: 'auto',
+            maxHeight: '480px',
+            overflowY: 'auto',
           }}
         >
           <div
             style={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              marginBottom: "20px",
-              flexWrap: "wrap",
-              gap: "8px",
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              marginBottom: '20px',
+              flexWrap: 'wrap',
+              gap: '8px',
             }}
           >
-            <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <h2
                 style={{
-                  fontSize: "16px",
-                  fontWeight: "700",
-                  color: "#2d3748",
+                  fontSize: '16px',
+                  fontWeight: '700',
+                  color: '#2d3748',
                   margin: 0,
                 }}
               >
@@ -1011,19 +965,19 @@ export default function MEPriority() {
               </h2>
               <span
                 style={{
-                  background: "#edf2f7",
-                  color: "#718096",
-                  fontSize: "11px",
-                  fontWeight: "600",
-                  padding: "2px 8px",
-                  borderRadius: "10px",
+                  background: '#edf2f7',
+                  color: '#718096',
+                  fontSize: '11px',
+                  fontWeight: '600',
+                  padding: '2px 8px',
+                  borderRadius: '10px',
                 }}
               >
-                {featuresLoading ? "..." : `${filteredFeatures.length} features`}
+                {featuresLoading ? '...' : `${filteredFeatures.length} features`}
               </span>
             </div>
 
-            <span style={{ fontSize: "12px", color: "#cbd5e0" }}>
+            <span style={{ fontSize: '12px', color: '#cbd5e0' }}>
               Click Edit to manually set priority
             </span>
           </div>
@@ -1031,10 +985,10 @@ export default function MEPriority() {
           {featuresLoading && (
             <div
               style={{
-                textAlign: "center",
-                padding: "32px 0",
-                color: "#a0aec0",
-                fontSize: "13px",
+                textAlign: 'center',
+                padding: '32px 0',
+                color: '#a0aec0',
+                fontSize: '13px',
               }}
             >
               Loading features...
@@ -1044,10 +998,10 @@ export default function MEPriority() {
           {featuresError && (
             <div
               style={{
-                textAlign: "center",
-                padding: "32px 0",
-                color: "#e53e3e",
-                fontSize: "13px",
+                textAlign: 'center',
+                padding: '32px 0',
+                color: '#e53e3e',
+                fontSize: '13px',
               }}
             >
               {featuresError}
@@ -1057,36 +1011,36 @@ export default function MEPriority() {
           {!featuresLoading && !featuresError && (
             <table
               style={{
-                width: "100%",
-                borderCollapse: "collapse",
-                minWidth: "480px",
+                width: '100%',
+                borderCollapse: 'collapse',
+                minWidth: '480px',
               }}
             >
               <thead>
                 <tr
                   style={{
-                    textAlign: "left",
-                    borderBottom: "1px solid #edf2f7",
+                    textAlign: 'left',
+                    borderBottom: '1px solid #edf2f7',
                   }}
                 >
                   <th
                     style={{
-                      paddingBottom: "12px",
-                      fontSize: "11px",
-                      color: "#cbd5e0",
-                      fontWeight: "700",
-                      letterSpacing: "0.05em",
+                      paddingBottom: '12px',
+                      fontSize: '11px',
+                      color: '#cbd5e0',
+                      fontWeight: '700',
+                      letterSpacing: '0.05em',
                     }}
                   >
                     FEATURE NAME
                   </th>
                   <th
                     style={{
-                      paddingBottom: "12px",
-                      fontSize: "11px",
-                      color: "#cbd5e0",
-                      fontWeight: "700",
-                      letterSpacing: "0.05em",
+                      paddingBottom: '12px',
+                      fontSize: '11px',
+                      color: '#cbd5e0',
+                      fontWeight: '700',
+                      letterSpacing: '0.05em',
                     }}
                   >
                     MENTIONS
@@ -1094,22 +1048,22 @@ export default function MEPriority() {
                   <th
                     className="fa-col-score"
                     style={{
-                      paddingBottom: "12px",
-                      fontSize: "11px",
-                      color: "#cbd5e0",
-                      fontWeight: "700",
-                      letterSpacing: "0.05em",
+                      paddingBottom: '12px',
+                      fontSize: '11px',
+                      color: '#cbd5e0',
+                      fontWeight: '700',
+                      letterSpacing: '0.05em',
                     }}
                   >
                     SENTIMENT SCORE
                   </th>
                   <th
                     style={{
-                      paddingBottom: "12px",
-                      fontSize: "11px",
-                      color: "#cbd5e0",
-                      fontWeight: "700",
-                      letterSpacing: "0.05em",
+                      paddingBottom: '12px',
+                      fontSize: '11px',
+                      color: '#cbd5e0',
+                      fontWeight: '700',
+                      letterSpacing: '0.05em',
                     }}
                   >
                     PRIORITY
@@ -1117,11 +1071,11 @@ export default function MEPriority() {
                   <th
                     className="fa-col-date"
                     style={{
-                      paddingBottom: "12px",
-                      fontSize: "11px",
-                      color: "#cbd5e0",
-                      fontWeight: "700",
-                      letterSpacing: "0.05em",
+                      paddingBottom: '12px',
+                      fontSize: '11px',
+                      color: '#cbd5e0',
+                      fontWeight: '700',
+                      letterSpacing: '0.05em',
                     }}
                   >
                     DATE ADDED
@@ -1135,10 +1089,10 @@ export default function MEPriority() {
                     <td
                       colSpan={5}
                       style={{
-                        textAlign: "center",
-                        padding: "32px 0",
-                        color: "#a0aec0",
-                        fontSize: "13px",
+                        textAlign: 'center',
+                        padding: '32px 0',
+                        color: '#a0aec0',
+                        fontSize: '13px',
                       }}
                     >
                       No features match the selected filters.
@@ -1146,28 +1100,24 @@ export default function MEPriority() {
                   </tr>
                 ) : (
                   filteredFeatures.map((f) => (
-                    <tr
-                      key={f._id || f.id}
-                      style={{ borderBottom: "1px solid #f7fafc" }}
-                    >
+                    <tr key={f._id || f.id} style={{ borderBottom: '1px solid #f7fafc' }}>
                       <td
                         className="fa-table-cell fa-table-name"
                         style={{
-                          padding: "16px 0",
-                          fontSize: "14px",
-                          color: "#4a5568",
-                          fontWeight: "500",
+                          padding: '16px 0',
+                          fontSize: '14px',
+                          color: '#4a5568',
+                          fontWeight: '500',
                         }}
                       >
                         <span
                           style={{
-                            display: "inline-block",
-                            width: "8px",
-                            height: "8px",
-                            borderRadius: "50%",
-                            background:
-                              priorityStyles[f.priority]?.dot ?? "#ccc",
-                            marginRight: "10px",
+                            display: 'inline-block',
+                            width: '8px',
+                            height: '8px',
+                            borderRadius: '50%',
+                            background: priorityStyles[f.priority]?.dot ?? '#ccc',
+                            marginRight: '10px',
                             flexShrink: 0,
                           }}
                         />
@@ -1177,10 +1127,10 @@ export default function MEPriority() {
                       <td
                         className="fa-table-cell"
                         style={{
-                          fontSize: "14px",
-                          color: "#4299e1",
-                          fontWeight: "700",
-                          padding: "16px 8px 16px 0",
+                          fontSize: '14px',
+                          color: '#4299e1',
+                          fontWeight: '700',
+                          padding: '16px 8px 16px 0',
                         }}
                       >
                         {f.mentions}
@@ -1188,37 +1138,37 @@ export default function MEPriority() {
 
                       <td
                         className="fa-col-score fa-table-cell"
-                        style={{ padding: "16px 8px 16px 0" }}
+                        style={{ padding: '16px 8px 16px 0' }}
                       >
                         <div
                           style={{
-                            display: "flex",
-                            alignItems: "center",
-                            gap: "8px",
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '8px',
                           }}
                         >
                           <div
                             style={{
-                              width: "80px",
-                              height: "6px",
-                              background: "#edf2f7",
-                              borderRadius: "3px",
-                              overflow: "hidden",
+                              width: '80px',
+                              height: '6px',
+                              background: '#edf2f7',
+                              borderRadius: '3px',
+                              overflow: 'hidden',
                             }}
                           >
                             <div
                               style={{
                                 width: `${Math.min(f.score, 100)}%`,
-                                height: "100%",
-                                background: "#ed8936",
+                                height: '100%',
+                                background: '#ed8936',
                               }}
                             />
                           </div>
                           <span
                             style={{
-                              fontSize: "13px",
-                              color: "#ed8936",
-                              fontWeight: "700",
+                              fontSize: '13px',
+                              color: '#ed8936',
+                              fontWeight: '700',
                             }}
                           >
                             +{f.score}
@@ -1226,21 +1176,16 @@ export default function MEPriority() {
                         </div>
                       </td>
 
-                      <td
-                        className="fa-table-cell"
-                        style={{ padding: "16px 8px 16px 0" }}
-                      >
+                      <td className="fa-table-cell" style={{ padding: '16px 8px 16px 0' }}>
                         <span
                           style={{
-                            background:
-                              priorityStyles[f.priority]?.bg ?? "#edf2f7",
-                            color:
-                              priorityStyles[f.priority]?.text ?? "#718096",
-                            padding: "4px 12px",
-                            borderRadius: "20px",
-                            fontSize: "11px",
-                            fontWeight: "700",
-                            whiteSpace: "nowrap",
+                            background: priorityStyles[f.priority]?.bg ?? '#edf2f7',
+                            color: priorityStyles[f.priority]?.text ?? '#718096',
+                            padding: '4px 12px',
+                            borderRadius: '20px',
+                            fontSize: '11px',
+                            fontWeight: '700',
+                            whiteSpace: 'nowrap',
                           }}
                         >
                           {f.priority}
@@ -1250,10 +1195,10 @@ export default function MEPriority() {
                       <td
                         className="fa-col-date fa-table-cell"
                         style={{
-                          fontSize: "13px",
-                          color: "#718096",
-                          padding: "16px 8px 16px 0",
-                          whiteSpace: "nowrap",
+                          fontSize: '13px',
+                          color: '#718096',
+                          padding: '16px 8px 16px 0',
+                          whiteSpace: 'nowrap',
                         }}
                       >
                         {f.date}
@@ -1270,37 +1215,37 @@ export default function MEPriority() {
         <div
           className="fa-bottom-grid"
           style={{
-            display: "grid",
-            gridTemplateColumns: "1fr 1fr",
-            gap: "24px",
+            display: 'grid',
+            gridTemplateColumns: '1fr 1fr',
+            gap: '24px',
           }}
         >
           <div
             style={{
-              background: "#fff",
-              borderRadius: "12px",
-              padding: "24px",
-              boxShadow: "0 1px 3px rgba(0,0,0,0.05)",
-              maxHeight: "480px",
-              overflowY: "auto",
+              background: '#fff',
+              borderRadius: '12px',
+              padding: '24px',
+              boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
+              maxHeight: '480px',
+              overflowY: 'auto',
             }}
           >
             <div
               style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                marginBottom: "20px",
-                flexWrap: "wrap",
-                gap: "8px",
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                marginBottom: '20px',
+                flexWrap: 'wrap',
+                gap: '8px',
               }}
             >
-              <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <h2
                   style={{
-                    fontSize: "15px",
-                    fontWeight: "700",
-                    color: "#2d3748",
+                    fontSize: '15px',
+                    fontWeight: '700',
+                    color: '#2d3748',
                     margin: 0,
                   }}
                 >
@@ -1308,30 +1253,30 @@ export default function MEPriority() {
                 </h2>
                 <span
                   style={{
-                    background: "#ebf8ff",
-                    color: "#3182ce",
-                    fontSize: "10px",
-                    fontWeight: "800",
-                    padding: "2px 8px",
-                    borderRadius: "10px",
-                    whiteSpace: "nowrap",
+                    background: '#ebf8ff',
+                    color: '#3182ce',
+                    fontSize: '10px',
+                    fontWeight: '800',
+                    padding: '2px 8px',
+                    borderRadius: '10px',
+                    whiteSpace: 'nowrap',
                   }}
                 >
                   ACTIVE SPRINT
                 </span>
               </div>
-              <span style={{ fontSize: "12px", color: "#cbd5e0" }}>
-                {sprintLoading ? "Loading..." : "Top 3"}
+              <span style={{ fontSize: '12px', color: '#cbd5e0' }}>
+                {sprintLoading ? 'Loading...' : 'Top 3'}
               </span>
             </div>
 
             {sprintLoading && (
               <div
                 style={{
-                  textAlign: "center",
-                  padding: "24px 0",
-                  color: "#a0aec0",
-                  fontSize: "13px",
+                  textAlign: 'center',
+                  padding: '24px 0',
+                  color: '#a0aec0',
+                  fontSize: '13px',
                 }}
               >
                 Loading...
@@ -1341,10 +1286,10 @@ export default function MEPriority() {
             {sprintError && (
               <div
                 style={{
-                  textAlign: "center",
-                  padding: "24px 0",
-                  color: "#e53e3e",
-                  fontSize: "13px",
+                  textAlign: 'center',
+                  padding: '24px 0',
+                  color: '#e53e3e',
+                  fontSize: '13px',
                 }}
               >
                 {sprintError}
@@ -1354,10 +1299,10 @@ export default function MEPriority() {
             {!sprintLoading && !sprintError && sprintItems.length === 0 && (
               <div
                 style={{
-                  textAlign: "center",
-                  padding: "24px 0",
-                  color: "#a0aec0",
-                  fontSize: "13px",
+                  textAlign: 'center',
+                  padding: '24px 0',
+                  color: '#a0aec0',
+                  fontSize: '13px',
                 }}
               >
                 No high priority items found.
@@ -1370,32 +1315,32 @@ export default function MEPriority() {
                 <div
                   key={item._id || item.id}
                   style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    padding: "12px 0",
-                    borderBottom: "1px solid #f7fafc",
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    padding: '12px 0',
+                    borderBottom: '1px solid #f7fafc',
                   }}
                 >
                   <div
                     style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: "12px",
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '12px',
                     }}
                   >
                     <span
                       style={{
-                        width: "24px",
-                        height: "24px",
-                        borderRadius: "50%",
-                        background: "#4299e1",
-                        color: "#fff",
-                        fontSize: "12px",
-                        fontWeight: "700",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
+                        width: '24px',
+                        height: '24px',
+                        borderRadius: '50%',
+                        background: '#4299e1',
+                        color: '#fff',
+                        fontSize: '12px',
+                        fontWeight: '700',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
                         flexShrink: 0,
                       }}
                     >
@@ -1404,20 +1349,18 @@ export default function MEPriority() {
                     <div>
                       <div
                         style={{
-                          fontSize: "14px",
-                          fontWeight: "600",
-                          color: "#2d3748",
+                          fontSize: '14px',
+                          fontWeight: '600',
+                          color: '#2d3748',
                         }}
                       >
                         {item.name}
                       </div>
-                      <div style={{ fontSize: "12px", color: "#a0aec0" }}>
-                        {item.mentions} mentions{" "}
-                        <span style={{ margin: "0 4px" }}>•</span>
+                      <div style={{ fontSize: '12px', color: '#a0aec0' }}>
+                        {item.mentions} mentions <span style={{ margin: '0 4px' }}>•</span>
                         <span
                           style={{
-                            color:
-                              priorityStyles[item.priority]?.text ?? "#718096",
+                            color: priorityStyles[item.priority]?.text ?? '#718096',
                           }}
                         >
                           {item.priority}
@@ -1431,5 +1374,5 @@ export default function MEPriority() {
         </div>
       </div>
     </div>
-  );
+  )
 }
