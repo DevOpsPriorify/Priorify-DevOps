@@ -82,6 +82,9 @@ jobs:
       - name: Run tests with coverage
         run: npm run test:coverage
 
+      - name: Fix LCOV paths for SonarQube
+        run: sed -i 's#^SF:#SF:backend/#' coverage/lcov.info
+
       - name: Cache SonarQube packages
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
