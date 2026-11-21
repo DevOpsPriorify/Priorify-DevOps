@@ -140,3 +140,31 @@ jobs:
             -v "$GITHUB_WORKSPACE:/repo" \
             zricethezav/gitleaks:v8.30.1 \
             git /repo --redact --verbose
+
+  snyk:
+    name: Snyk Dependency Security Scan
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Install Snyk CLI
+        run: npm install --global snyk
+
+      - name: Scan backend dependencies
+        working-directory: backend
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        run: snyk test --severity-threshold=high
+
+      - name: Scan frontend dependencies
+        working-directory: frontend
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        run: snyk test --severity-threshold=high
