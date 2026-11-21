@@ -93,15 +93,21 @@ router.get('/stats', async (req, res) => {
 router.get('/history-stats', async (req, res) => {
   try {
     const now = new Date()
-    const thirtyDaysAgo = new Date()
-    thirtyDaysAgo.setDate(now.getDate() - 29)
+
+    // Include the complete current day in the 30-day window.
+    const endOfToday = new Date(now)
+    endOfToday.setHours(23, 59, 59, 999)
+
+    const thirtyDaysAgo = new Date(now)
+    thirtyDaysAgo.setHours(0, 0, 0, 0)
+    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 29)
 
     // ✅ Fetch ALL records, filter by date in JS (avoids string vs Date mismatch)
     const allRecords = await HistoryFeedback.find({})
 
     const records = allRecords.filter((r) => {
       const d = r.timestamp ? new Date(r.timestamp) : new Date(r.date)
-      return d >= thirtyDaysAgo && d <= now
+      return !Number.isNaN(d.getTime()) && d >= thirtyDaysAgo && d <= endOfToday
     })
 
     let totalPositive = 0
