@@ -168,3 +168,50 @@ jobs:
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
         run: snyk test --severity-threshold=high
+
+  trivy:
+    name: Trivy Security Scanning
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      # Scan repository files for vulnerabilities, secrets and misconfigurations
+      - name: Scan filesystem with Trivy
+        uses: aquasecurity/trivy-action@0.35.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln,secret,misconfig
+          severity: HIGH,CRITICAL
+          exit-code: '1'
+          format: table
+
+      # Build and scan backend production image
+      - name: Build backend Docker image
+        run: docker build -t priorify-backend:latest ./backend
+
+      - name: Scan backend Docker image
+        uses: aquasecurity/trivy-action@0.35.0
+        with:
+          scan-type: image
+          image-ref: priorify-backend:latest
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          exit-code: '1'
+          format: table
+
+      # Build and scan frontend production image
+      - name: Build frontend Docker image
+        run: docker build -t priorify-frontend:latest ./frontend
+
+      - name: Scan frontend Docker image
+        uses: aquasecurity/trivy-action@0.35.0
+        with:
+          scan-type: image
+          image-ref: priorify-frontend:latest
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          exit-code: '1'
+          format: table
