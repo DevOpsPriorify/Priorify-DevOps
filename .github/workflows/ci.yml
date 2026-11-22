@@ -193,7 +193,7 @@ jobs:
         run: docker build -t priorify-backend:latest ./backend
 
       - name: Scan backend Docker image
-        uses: aquasecurity/trivy-action@v0.36.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           scan-type: image
           image-ref: priorify-backend:latest
@@ -207,7 +207,7 @@ jobs:
         run: docker build -t priorify-frontend:latest ./frontend
 
       - name: Scan frontend Docker image
-        uses: aquasecurity/trivy-action@v0.36.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           scan-type: image
           image-ref: priorify-frontend:latest
@@ -215,3 +215,4 @@ jobs:
           severity: HIGH,CRITICAL
           exit-code: '1'
           format: table
+
