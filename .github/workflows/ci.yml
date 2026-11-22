@@ -155,7 +155,7 @@ jobs:
           node-version: 24
 
       - name: Install Snyk CLI
-        run: npm install --global snyk
+        run: npm install --global --ignore-scripts snyk@1.1309.0
 
       - name: Scan backend dependencies
         working-directory: backend
