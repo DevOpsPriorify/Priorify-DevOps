@@ -107,6 +107,7 @@ jobs:
           IMAGE_TAG: ${{ github.event.workflow_run.head_sha }}
         run: |
           docker build \
+            --provenance=false \
             -t "$REGISTRY/$BACKEND_REPOSITORY:$IMAGE_TAG" \
             -t "$REGISTRY/$BACKEND_REPOSITORY:latest" \
             ./backend
@@ -120,6 +121,7 @@ jobs:
           IMAGE_TAG: ${{ github.event.workflow_run.head_sha }}
         run: |
           docker build \
+            --provenance=false \
             -t "$REGISTRY/$FRONTEND_REPOSITORY:$IMAGE_TAG" \
             -t "$REGISTRY/$FRONTEND_REPOSITORY:latest" \
             ./frontend
