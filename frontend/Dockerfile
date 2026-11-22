@@ -13,7 +13,9 @@ RUN npm run build
 
 
 # Stage 2: Serve using Nginx
-FROM nginx:1.27.5-alpine AS production
+FROM nginx:1.30.7-alpine3.24 AS production
+
+RUN apk upgrade --no-cache
 
 # Remove default Nginx configuration
 RUN rm /etc/nginx/conf.d/default.conf

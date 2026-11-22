@@ -11,6 +11,9 @@ RUN npm ci --omit=dev
 # Stage 2: Production runtime
 FROM node:24.18.0-alpine3.24 AS production
 
+# Update Alpine security packages and npm dependencies
+RUN apk upgrade --no-cache
+
 ENV NODE_ENV=production
 
 WORKDIR /app

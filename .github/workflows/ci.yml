@@ -179,7 +179,7 @@ jobs:
 
       # Scan repository files for vulnerabilities, secrets and misconfigurations
       - name: Scan filesystem with Trivy
-        uses: aquasecurity/trivy-action@0.35.0
+        uses: aquasecurity/trivy-action@0.36.0
         with:
           scan-type: fs
           scan-ref: .
@@ -193,7 +193,7 @@ jobs:
         run: docker build -t priorify-backend:latest ./backend
 
       - name: Scan backend Docker image
-        uses: aquasecurity/trivy-action@0.35.0
+        uses: aquasecurity/trivy-action@0.36.0
         with:
           scan-type: image
           image-ref: priorify-backend:latest
@@ -207,7 +207,7 @@ jobs:
         run: docker build -t priorify-frontend:latest ./frontend
 
       - name: Scan frontend Docker image
-        uses: aquasecurity/trivy-action@0.35.0
+        uses: aquasecurity/trivy-action@0.36.0
         with:
           scan-type: image
           image-ref: priorify-frontend:latest
