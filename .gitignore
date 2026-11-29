@@ -27,3 +27,6 @@ dist-ssr
 
 # Jest coverage reports
 coverage/
+# Python virtual environments
+.venv/
+venv/
