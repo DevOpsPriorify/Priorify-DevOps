@@ -2,7 +2,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-URL="http://priorify-alb-1142854154.eu-north-1.elb.amazonaws.com/Homepage"
+URL="https://db0abki5klljb.cloudfront.net/Homepage"
 
 echo "Testing Priorify application..."
 
