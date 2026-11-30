@@ -32,6 +32,7 @@ jobs:
       AWS_ACCOUNT_ID: "700154570833"
       BACKEND_REPOSITORY: priorify-backend
       FRONTEND_REPOSITORY: priorify-frontend
+      VERSION_TAG: v1.0.${{ github.run_number }}
 
     steps:
       - name: Checkout successfully tested commit
@@ -193,10 +194,12 @@ jobs:
           docker build \
             --provenance=false \
             -t "$REGISTRY/$BACKEND_REPOSITORY:$IMAGE_TAG" \
+            -t "$REGISTRY/$BACKEND_REPOSITORY:$VERSION_TAG" \
             -t "$REGISTRY/$BACKEND_REPOSITORY:latest" \
             ./backend
 
           docker push "$REGISTRY/$BACKEND_REPOSITORY:$IMAGE_TAG"
+          docker push "$REGISTRY/$BACKEND_REPOSITORY:$VERSION_TAG"
           docker push "$REGISTRY/$BACKEND_REPOSITORY:latest"
 
       - name: Build and push frontend image
@@ -207,10 +210,12 @@ jobs:
           docker build \
             --provenance=false \
             -t "$REGISTRY/$FRONTEND_REPOSITORY:$IMAGE_TAG" \
+            -t "$REGISTRY/$FRONTEND_REPOSITORY:$VERSION_TAG" \
             -t "$REGISTRY/$FRONTEND_REPOSITORY:latest" \
             ./frontend
 
           docker push "$REGISTRY/$FRONTEND_REPOSITORY:$IMAGE_TAG"
+          docker push "$REGISTRY/$FRONTEND_REPOSITORY:$VERSION_TAG"
           docker push "$REGISTRY/$FRONTEND_REPOSITORY:latest"
 
       # If image publishing fails after changing a latest tag,
