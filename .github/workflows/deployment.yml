@@ -471,3 +471,9 @@ jobs:
           fi
 
           echo "Deployment and health checks succeeded on both instances."
+
+      - name: Run public ALB smoke test
+        shell: bash
+        run: |
+          chmod +x scripts/smoke-test.sh
+          ./scripts/smoke-test.sh
