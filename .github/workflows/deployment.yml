@@ -109,10 +109,24 @@ jobs:
         run: |
           set -euo pipefail
 
-          INSTANCES=(
-            i-02875b81e81c2a21b
-            i-0b6f84d0b27bd0113
-          )
+          # Keep the standalone production instance in the deployment set.
+          STANDALONE_INSTANCE="i-02875b81e81c2a21b"
+
+          # Discover the current healthy, in-service ASG instance(s).
+          ASG_INSTANCES=$(aws autoscaling describe-auto-scaling-groups \
+            --auto-scaling-group-names priorify-asg \
+            --query "AutoScalingGroups[0].Instances[?LifecycleState=='InService' && HealthStatus=='Healthy'].InstanceId" \
+            --output text)
+
+          if [ -z "$ASG_INSTANCES" ] || [ "$ASG_INSTANCES" = "None" ]; then
+            echo "::error::No healthy instances found in priorify-asg."
+            exit 1
+          fi
+
+          read -r -a ASG_INSTANCE_IDS <<< "$ASG_INSTANCES"
+          INSTANCES=("$STANDALONE_INSTANCE" "${ASG_INSTANCE_IDS[@]}")
+
+          echo "Instances selected: ${INSTANCES[*]}"
 
           echo "Capturing previous ECR image versions."
 
@@ -184,7 +198,7 @@ jobs:
             fi
           done
 
-          echo "Backups verified on both production instances."
+          echo "Backups verified on all selected production instances."
 
       - name: Build and push backend image
         env:
@@ -271,10 +285,24 @@ jobs:
         run: |
           set -euo pipefail
 
-          INSTANCES=(
-            i-02875b81e81c2a21b
-            i-0b6f84d0b27bd0113
-          )
+          # Keep the standalone production instance in the deployment set.
+          STANDALONE_INSTANCE="i-02875b81e81c2a21b"
+
+          # Discover the current healthy, in-service ASG instance(s).
+          ASG_INSTANCES=$(aws autoscaling describe-auto-scaling-groups \
+            --auto-scaling-group-names priorify-asg \
+            --query "AutoScalingGroups[0].Instances[?LifecycleState=='InService' && HealthStatus=='Healthy'].InstanceId" \
+            --output text)
+
+          if [ -z "$ASG_INSTANCES" ] || [ "$ASG_INSTANCES" = "None" ]; then
+            echo "::error::No healthy instances found in priorify-asg."
+            exit 1
+          fi
+
+          read -r -a ASG_INSTANCE_IDS <<< "$ASG_INSTANCES"
+          INSTANCES=("$STANDALONE_INSTANCE" "${ASG_INSTANCE_IDS[@]}")
+
+          echo "Instances selected: ${INSTANCES[*]}"
 
           REGISTRY="$AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com"
 
@@ -475,10 +503,53 @@ jobs:
             exit 1
           fi
 
-          echo "Deployment and health checks succeeded on both instances."
+          echo "Deployment and health checks succeeded on all selected instances."
 
       - name: Run public ALB smoke test
         shell: bash
         run: |
           chmod +x scripts/smoke-test.sh
           ./scripts/smoke-test.sh
+
+      # Replace the ASG instance only after the new release passed deployment,
+      # local health checks, and the public smoke test.
+      - name: Start and monitor Auto Scaling Instance Refresh
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          echo "Starting Instance Refresh for priorify-asg."
+
+          REFRESH_ID=$(aws autoscaling start-instance-refresh \
+            --auto-scaling-group-name priorify-asg \
+            --strategy Rolling \
+            --preferences '{"MinHealthyPercentage":100,"MaxHealthyPercentage":200,"InstanceWarmup":180,"SkipMatching":true}' \
+            --query InstanceRefreshId \
+            --output text)
+
+          if [ -z "$REFRESH_ID" ] || [ "$REFRESH_ID" = "None" ]; then
+            echo "::error::Could not start Auto Scaling Instance Refresh."
+            exit 1
+          fi
+
+          echo "Instance Refresh ID: $REFRESH_ID"
+          echo "Waiting for Instance Refresh to complete..."
+
+          aws autoscaling wait instance-refresh-completed \
+            --auto-scaling-group-name priorify-asg \
+            --instance-refresh-ids "$REFRESH_ID"
+
+          REFRESH_STATUS=$(aws autoscaling describe-instance-refreshes \
+            --auto-scaling-group-name priorify-asg \
+            --instance-refresh-ids "$REFRESH_ID" \
+            --query 'InstanceRefreshes[0].Status' \
+            --output text)
+
+          echo "Instance Refresh status: $REFRESH_STATUS"
+
+          if [ "$REFRESH_STATUS" != "Successful" ]; then
+            echo "::error::Instance Refresh did not complete successfully."
+            exit 1
+          fi
+
+          echo "Auto Scaling Instance Refresh completed successfully."
