@@ -535,21 +535,30 @@ jobs:
           echo "Instance Refresh ID: $REFRESH_ID"
           echo "Waiting for Instance Refresh to complete..."
 
-          aws autoscaling wait instance-refresh-completed \
-            --auto-scaling-group-name priorify-asg \
-            --instance-refresh-ids "$REFRESH_ID"
+          while true; do
+            REFRESH_STATUS=$(aws autoscaling describe-instance-refreshes \
+              --auto-scaling-group-name priorify-asg \
+              --instance-refresh-ids "$REFRESH_ID" \
+              --query 'InstanceRefreshes[0].Status' \
+              --output text)
 
-          REFRESH_STATUS=$(aws autoscaling describe-instance-refreshes \
-            --auto-scaling-group-name priorify-asg \
-            --instance-refresh-ids "$REFRESH_ID" \
-            --query 'InstanceRefreshes[0].Status' \
-            --output text)
+            echo "Current Instance Refresh status: $REFRESH_STATUS"
 
-          echo "Instance Refresh status: $REFRESH_STATUS"
-
-          if [ "$REFRESH_STATUS" != "Successful" ]; then
-            echo "::error::Instance Refresh did not complete successfully."
-            exit 1
-          fi
-
-          echo "Auto Scaling Instance Refresh completed successfully."
+            case "$REFRESH_STATUS" in
+              Successful)
+                echo "Instance Refresh completed successfully."
+                break
+                ;;
+              Failed|Cancelled|RollbackFailed|RollbackSuccessful)
+                echo "::error::Instance Refresh ended unsuccessfully: $REFRESH_STATUS"
+                exit 1
+                ;;
+              Pending|InProgress|Baking|Cancelling|RollbackInProgress)
+                sleep 30
+                ;;
+              *)
+                echo "::error::Unexpected Instance Refresh status: $REFRESH_STATUS"
+                exit 1
+                ;;
+            esac
+          done
