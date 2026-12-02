@@ -25,8 +25,9 @@ permissions:
   contents: read
   id-token: write
 
+# Share the same lock as the production deployment workflow.
 concurrency:
-  group: priorify-manual-rollback
+  group: priorify-production-deployment
   cancel-in-progress: false
 
 jobs:
@@ -113,7 +114,8 @@ jobs:
           declare -A SEEN=()
 
           for INSTANCE_ID in "$STANDALONE_INSTANCE" $ASG_INSTANCES; do
-            if [[ -n "$INSTANCE_ID" && -z "${SEEN[$INSTANCE_ID]+x}" ]]; then
+            if [[ "$INSTANCE_ID" =~ ^i-[0-9a-f]+$ ]] &&
+               [[ -z "${SEEN[$INSTANCE_ID]+x}" ]]; then
               INSTANCE_IDS+=("$INSTANCE_ID")
               SEEN["$INSTANCE_ID"]=1
             fi
@@ -140,8 +142,6 @@ jobs:
         shell: bash
         run: |
           set -Eeuo pipefail
-
-          ECR_REGISTRY="${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com"
 
           # Move an ECR tag to an existing image digest.
           retag_digest() {
@@ -184,9 +184,13 @@ jobs:
           # Deploy the current latest images to all production instances.
           deploy_to_instances() {
             local remote_script
+            local parameters
+            local command_id
+            local instance_id
+            local status
 
             remote_script=$(cat <<'REMOTE'
-          set -euo pipefail
+          set -eu
 
           cd /opt/priorify
 
@@ -194,8 +198,10 @@ jobs:
           REGION="eu-north-1"
           REGISTRY="${ACCOUNT_ID}.dkr.ecr.${REGION}.amazonaws.com"
 
-          aws ecr get-login-password --region "$REGION" |
+          LOGIN_PASSWORD=$(aws ecr get-login-password --region "$REGION")
+          printf '%s' "$LOGIN_PASSWORD" |
             sudo docker login --username AWS --password-stdin "$REGISTRY"
+          unset LOGIN_PASSWORD
 
           sudo docker compose pull
           sudo docker compose up -d --remove-orphans --pull never
@@ -211,8 +217,8 @@ jobs:
               --format '{{.State.Status}}' \
               priorify-frontend 2>/dev/null || true)
 
-            if [[ "$BACKEND_STATUS" == "healthy" &&
-                  "$FRONTEND_STATUS" == "running" ]] &&
+            if [ "$BACKEND_STATUS" = "healthy" ] &&
+               [ "$FRONTEND_STATUS" = "running" ] &&
                curl --fail --silent http://127.0.0.1:8080/ >/dev/null; then
               echo "Backend and frontend health checks passed."
               sudo docker compose ps
@@ -229,13 +235,15 @@ jobs:
           REMOTE
           )
 
-            local parameters
-            parameters=$(jq -n --arg command "$remote_script" '{commands: [$command]}')
+            parameters=$(jq -n \
+              --arg command "$remote_script" \
+              '{commands: [$command]}')
 
-            local command_id
+            read -r -a INSTANCE_ID_ARRAY <<< "$INSTANCE_IDS"
+
             command_id=$(aws ssm send-command \
               --document-name AWS-RunShellScript \
-              --instance-ids $INSTANCE_IDS \
+              --instance-ids "${INSTANCE_ID_ARRAY[@]}" \
               --comment "Priorify manual rollback deployment" \
               --parameters "$parameters" \
               --query 'Command.CommandId' \
@@ -243,10 +251,10 @@ jobs:
 
             echo "SSM Command ID: $command_id"
 
-            for instance_id in $INSTANCE_IDS; do
+            for instance_id in "${INSTANCE_ID_ARRAY[@]}"; do
               echo "Waiting for deployment on $instance_id"
 
-              local status="Unknown"
+              status="Unknown"
 
               for attempt in $(seq 1 90); do
                 status=$(aws ssm get-command-invocation \
@@ -260,7 +268,7 @@ jobs:
                     echo "Deployment succeeded on $instance_id"
                     break
                     ;;
-                  Failed|Cancelled|TimedOut)
+                  Failed|Cancelled|TimedOut|DeliveryTimedOut|ExecutionTimedOut|Undeliverable|Terminated)
                     echo "::error::Deployment failed on $instance_id: $status"
 
                     aws ssm get-command-invocation \
@@ -302,15 +310,24 @@ jobs:
           else
             echo "::error::Rollback deployment failed. Restoring previous production images."
 
-            retag_digest "$BACKEND_REPOSITORY" "$BACKEND_PREVIOUS_DIGEST"
-            retag_digest "$FRONTEND_REPOSITORY" "$FRONTEND_PREVIOUS_DIGEST"
+            RECOVERY_TAGS_OK=true
 
-            echo "Redeploying previous production version."
+            retag_digest "$BACKEND_REPOSITORY" "$BACKEND_PREVIOUS_DIGEST" ||
+              RECOVERY_TAGS_OK=false
 
-            if deploy_to_instances; then
-              echo "Previous production version restored successfully."
+            retag_digest "$FRONTEND_REPOSITORY" "$FRONTEND_PREVIOUS_DIGEST" ||
+              RECOVERY_TAGS_OK=false
+
+            if [[ "$RECOVERY_TAGS_OK" == "true" ]]; then
+              echo "Redeploying previous production version."
+
+              if deploy_to_instances; then
+                echo "Previous production version restored successfully."
+              else
+                echo "::error::Automatic recovery deployment also failed. Manual investigation is required."
+              fi
             else
-              echo "::error::Automatic recovery deployment also failed. Manual investigation is required."
+              echo "::error::Could not restore both previous ECR tags. Manual investigation is required."
             fi
 
             exit 1
