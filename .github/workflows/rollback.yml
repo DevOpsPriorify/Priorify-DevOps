@@ -3,6 +3,23 @@ name: Priorify Manual Rollback
 
 on:
   workflow_dispatch:
+    inputs:
+      target_version:
+        description: "Select the version to restore"
+        required: true
+        type: choice
+        options:
+          - v1.0.10
+          - v1.0.9
+
+      confirm:
+        description: "Confirm that you want to modify production"
+        required: true
+        type: choice
+        options:
+          - "NO"
+          - "YES"
+        default: "NO"
 
 permissions:
   contents: read
@@ -13,14 +30,20 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  inspect-production:
-    name: Inspect Production Configuration
+  rollback:
+    name: Manual Production Rollback
+    if: ${{ inputs.confirm == 'YES' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 30
 
     env:
       AWS_REGION: eu-north-1
+      AWS_ACCOUNT_ID: "700154570833"
+      BACKEND_REPOSITORY: priorify-backend
+      FRONTEND_REPOSITORY: priorify-frontend
+      ASG_NAME: priorify-asg
       STANDALONE_INSTANCE: i-02875b81e81c2a21b
+      TARGET_VERSION: ${{ inputs.target_version }}
 
     steps:
       - name: Configure AWS credentials using OIDC
@@ -32,42 +55,263 @@ jobs:
       - name: Verify AWS identity
         run: aws sts get-caller-identity
 
-      - name: Inspect production Docker Compose configuration
+      - name: Validate images and prepare rollback
         shell: bash
         run: |
           set -euo pipefail
 
-          echo "Reading production Docker Compose configuration."
-          echo "No containers will be changed."
+          echo "Preparing rollback to ${TARGET_VERSION}"
 
-          COMMAND_ID=$(aws ssm send-command \
-            --document-name AWS-RunShellScript \
-            --instance-ids "$STANDALONE_INSTANCE" \
-            --comment "Read-only Priorify rollback preparation" \
-            --parameters '{"commands":["set -e","cat /opt/priorify/docker-compose.yml","echo PRODUCTION_CONFIG_READ_SUCCESS"]}' \
-            --query 'Command.CommandId' \
+          # Discover the selected image digests.
+          BACKEND_TARGET_DIGEST=$(aws ecr describe-images \
+            --repository-name "$BACKEND_REPOSITORY" \
+            --image-ids imageTag="$TARGET_VERSION" \
+            --query 'imageDetails[0].imageDigest' \
             --output text)
 
-          echo "SSM Command ID: $COMMAND_ID"
-
-          aws ssm wait command-executed \
-            --command-id "$COMMAND_ID" \
-            --instance-id "$STANDALONE_INSTANCE"
-
-          STATUS=$(aws ssm get-command-invocation \
-            --command-id "$COMMAND_ID" \
-            --instance-id "$STANDALONE_INSTANCE" \
-            --query Status \
+          FRONTEND_TARGET_DIGEST=$(aws ecr describe-images \
+            --repository-name "$FRONTEND_REPOSITORY" \
+            --image-ids imageTag="$TARGET_VERSION" \
+            --query 'imageDetails[0].imageDigest' \
             --output text)
 
-          if [ "$STATUS" != "Success" ]; then
-            echo "::error::Could not retrieve production configuration."
+          if [[ -z "$BACKEND_TARGET_DIGEST" || "$BACKEND_TARGET_DIGEST" == "None" ||
+                -z "$FRONTEND_TARGET_DIGEST" || "$FRONTEND_TARGET_DIGEST" == "None" ]]; then
+            echo "::error::Selected version is missing from one or both ECR repositories."
             exit 1
           fi
 
-          echo "Production Docker Compose configuration:"
-          aws ssm get-command-invocation \
-            --command-id "$COMMAND_ID" \
-            --instance-id "$STANDALONE_INSTANCE" \
-            --query StandardOutputContent \
-            --output text
+          # Save the current production image digests.
+          BACKEND_PREVIOUS_DIGEST=$(aws ecr describe-images \
+            --repository-name "$BACKEND_REPOSITORY" \
+            --image-ids imageTag=latest \
+            --query 'imageDetails[0].imageDigest' \
+            --output text)
+
+          FRONTEND_PREVIOUS_DIGEST=$(aws ecr describe-images \
+            --repository-name "$FRONTEND_REPOSITORY" \
+            --image-ids imageTag=latest \
+            --query 'imageDetails[0].imageDigest' \
+            --output text)
+
+          if [[ -z "$BACKEND_PREVIOUS_DIGEST" || "$BACKEND_PREVIOUS_DIGEST" == "None" ||
+                -z "$FRONTEND_PREVIOUS_DIGEST" || "$FRONTEND_PREVIOUS_DIGEST" == "None" ]]; then
+            echo "::error::Could not preserve the current production image digests."
+            exit 1
+          fi
+
+          echo "Selected backend: $BACKEND_TARGET_DIGEST"
+          echo "Selected frontend: $FRONTEND_TARGET_DIGEST"
+
+          # Discover healthy, in-service Auto Scaling instances.
+          ASG_INSTANCES=$(aws autoscaling describe-auto-scaling-groups \
+            --auto-scaling-group-names "$ASG_NAME" \
+            --query "AutoScalingGroups[0].Instances[?LifecycleState==\`InService\` && HealthStatus==\`Healthy\`].InstanceId" \
+            --output text)
+
+          declare -a INSTANCE_IDS=()
+          declare -A SEEN=()
+
+          for INSTANCE_ID in "$STANDALONE_INSTANCE" $ASG_INSTANCES; do
+            if [[ -n "$INSTANCE_ID" && -z "${SEEN[$INSTANCE_ID]+x}" ]]; then
+              INSTANCE_IDS+=("$INSTANCE_ID")
+              SEEN["$INSTANCE_ID"]=1
+            fi
+          done
+
+          if [[ ${#INSTANCE_IDS[@]} -eq 0 ]]; then
+            echo "::error::No production instances were discovered."
+            exit 1
+          fi
+
+          echo "Production instances:"
+          printf '%s\n' "${INSTANCE_IDS[@]}"
+
+          # Export values for the deployment step.
+          {
+            echo "BACKEND_TARGET_DIGEST=$BACKEND_TARGET_DIGEST"
+            echo "FRONTEND_TARGET_DIGEST=$FRONTEND_TARGET_DIGEST"
+            echo "BACKEND_PREVIOUS_DIGEST=$BACKEND_PREVIOUS_DIGEST"
+            echo "FRONTEND_PREVIOUS_DIGEST=$FRONTEND_PREVIOUS_DIGEST"
+            echo "INSTANCE_IDS=${INSTANCE_IDS[*]}"
+          } >> "$GITHUB_ENV"
+
+      - name: Deploy selected version with automatic recovery
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+
+          ECR_REGISTRY="${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com"
+
+          # Move an ECR tag to an existing image digest.
+          retag_digest() {
+            local repository="$1"
+            local digest="$2"
+
+            echo "Updating ${repository}:latest to ${digest}"
+
+            local image_json
+            image_json=$(aws ecr batch-get-image \
+              --repository-name "$repository" \
+              --image-ids "imageDigest=${digest}" \
+              --output json)
+
+            local manifest
+            local media_type
+
+            manifest=$(jq -r '.images[0].imageManifest // empty' <<< "$image_json")
+            media_type=$(jq -r '.images[0].imageManifestMediaType // empty' <<< "$image_json")
+
+            if [[ -z "$manifest" ]]; then
+              echo "::error::Could not retrieve image manifest for ${repository}."
+              return 1
+            fi
+
+            if [[ -n "$media_type" ]]; then
+              aws ecr put-image \
+                --repository-name "$repository" \
+                --image-tag latest \
+                --image-manifest "$manifest" \
+                --image-manifest-media-type "$media_type"
+            else
+              aws ecr put-image \
+                --repository-name "$repository" \
+                --image-tag latest \
+                --image-manifest "$manifest"
+            fi
+          }
+
+          # Deploy the current latest images to all production instances.
+          deploy_to_instances() {
+            local remote_script
+
+            remote_script=$(cat <<'REMOTE'
+          set -euo pipefail
+
+          cd /opt/priorify
+
+          ACCOUNT_ID="700154570833"
+          REGION="eu-north-1"
+          REGISTRY="${ACCOUNT_ID}.dkr.ecr.${REGION}.amazonaws.com"
+
+          aws ecr get-login-password --region "$REGION" |
+            sudo docker login --username AWS --password-stdin "$REGISTRY"
+
+          sudo docker compose pull
+          sudo docker compose up -d --remove-orphans --pull never
+
+          echo "Waiting for production health checks..."
+
+          for attempt in $(seq 1 40); do
+            BACKEND_STATUS=$(sudo docker inspect \
+              --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}no-healthcheck{{end}}' \
+              priorify-backend 2>/dev/null || true)
+
+            FRONTEND_STATUS=$(sudo docker inspect \
+              --format '{{.State.Status}}' \
+              priorify-frontend 2>/dev/null || true)
+
+            if [[ "$BACKEND_STATUS" == "healthy" &&
+                  "$FRONTEND_STATUS" == "running" ]] &&
+               curl --fail --silent http://127.0.0.1:8080/ >/dev/null; then
+              echo "Backend and frontend health checks passed."
+              sudo docker compose ps
+              exit 0
+            fi
+
+            echo "Attempt $attempt: backend=$BACKEND_STATUS frontend=$FRONTEND_STATUS"
+            sleep 5
+          done
+
+          echo "Production health checks failed."
+          sudo docker compose ps
+          exit 1
+          REMOTE
+          )
+
+            local parameters
+            parameters=$(jq -n --arg command "$remote_script" '{commands: [$command]}')
+
+            local command_id
+            command_id=$(aws ssm send-command \
+              --document-name AWS-RunShellScript \
+              --instance-ids $INSTANCE_IDS \
+              --comment "Priorify manual rollback deployment" \
+              --parameters "$parameters" \
+              --query 'Command.CommandId' \
+              --output text)
+
+            echo "SSM Command ID: $command_id"
+
+            for instance_id in $INSTANCE_IDS; do
+              echo "Waiting for deployment on $instance_id"
+
+              local status="Unknown"
+
+              for attempt in $(seq 1 90); do
+                status=$(aws ssm get-command-invocation \
+                  --command-id "$command_id" \
+                  --instance-id "$instance_id" \
+                  --query Status \
+                  --output text 2>/dev/null || true)
+
+                case "$status" in
+                  Success)
+                    echo "Deployment succeeded on $instance_id"
+                    break
+                    ;;
+                  Failed|Cancelled|TimedOut)
+                    echo "::error::Deployment failed on $instance_id: $status"
+
+                    aws ssm get-command-invocation \
+                      --command-id "$command_id" \
+                      --instance-id "$instance_id" \
+                      --query '{Status:Status,Output:StandardOutputContent,Error:StandardErrorContent}' \
+                      --output json || true
+
+                    return 1
+                    ;;
+                  *)
+                    sleep 5
+                    ;;
+                esac
+              done
+
+              if [[ "$status" != "Success" ]]; then
+                echo "::error::Deployment timed out on $instance_id"
+                return 1
+              fi
+            done
+          }
+
+          echo "Updating ECR latest tags to ${TARGET_VERSION}"
+
+          if ! retag_digest "$BACKEND_REPOSITORY" "$BACKEND_TARGET_DIGEST" ||
+             ! retag_digest "$FRONTEND_REPOSITORY" "$FRONTEND_TARGET_DIGEST"; then
+            echo "::error::Could not update both ECR image tags. Restoring previous tags."
+
+            retag_digest "$BACKEND_REPOSITORY" "$BACKEND_PREVIOUS_DIGEST" || true
+            retag_digest "$FRONTEND_REPOSITORY" "$FRONTEND_PREVIOUS_DIGEST" || true
+            exit 1
+          fi
+
+          echo "Starting production deployment of ${TARGET_VERSION}"
+
+          if deploy_to_instances; then
+            echo "Manual rollback to ${TARGET_VERSION} completed successfully."
+          else
+            echo "::error::Rollback deployment failed. Restoring previous production images."
+
+            retag_digest "$BACKEND_REPOSITORY" "$BACKEND_PREVIOUS_DIGEST"
+            retag_digest "$FRONTEND_REPOSITORY" "$FRONTEND_PREVIOUS_DIGEST"
+
+            echo "Redeploying previous production version."
+
+            if deploy_to_instances; then
+              echo "Previous production version restored successfully."
+            else
+              echo "::error::Automatic recovery deployment also failed. Manual investigation is required."
+            fi
+
+            exit 1
+          fi
