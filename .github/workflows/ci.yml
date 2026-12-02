@@ -101,6 +101,7 @@ jobs:
             -Dsonar.organization=devopspriorify
             -Dsonar.projectKey=DevOpsPriorify_Priorify-DevOps
             -Dsonar.javascript.lcov.reportPaths=backend/coverage/lcov.info
+            -Dsonar.coverage.exclusions=locustfile.py
 
   dockerfile-lint:
     name: Dockerfile Lint
